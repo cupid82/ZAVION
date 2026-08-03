@@ -24,7 +24,9 @@ No Cosmos SDK. No Substrate. No forked codebase. Every byte explained.
 | `zavion-cli` | 3 | The `zavion` binary |
 
 Next: **M2 — mnemonics and HD wallets.**
-Full plan: [docs/00-MASTER-ROADMAP.md](docs/00-MASTER-ROADMAP.md) · 18 milestones, ~48 weeks.
+
+- **Why** every decision was made: [docs/00-MASTER-ROADMAP.md](docs/00-MASTER-ROADMAP.md) · 19 milestones, ~48 weeks
+- **How** it gets built, step by step: [docs/BUILD-PLAN.md](docs/BUILD-PLAN.md) · 33 phases, 464 steps
 
 ---
 
@@ -126,7 +128,8 @@ crates/
   zavion-crypto/       hashing, merkle, signatures, keystore
   zavion-cli/          the `zavion` binary
 docs/
-  00-MASTER-ROADMAP.md all 18 milestones, reading list, quizzes
+  00-MASTER-ROADMAP.md all 19 milestones, reading list, quizzes
+  BUILD-PLAN.md        33 phases, 464 executable steps with verification gates
   LEARNING-LOG.md      what was built, and where I got it wrong
   TOOLCHAIN.md         Windows setup without admin rights
 ```
