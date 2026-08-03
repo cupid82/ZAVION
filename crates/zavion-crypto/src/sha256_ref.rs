@@ -61,7 +61,7 @@
 //!
 //! Because the digest *is* the internal state after the last block, anyone who
 //! knows `H(m)` and `len(m)` can compute `H(m || padding || suffix)` **without
-//! knowing `m`**. That is why [`crate::hash::tagged`] exists and why raw
+//! knowing `m`**. That is why [`crate::hash::Tag`] exists and why raw
 //! `sha256(secret || message)` must never be used as a MAC.
 
 /// SHA-256 round constants: first 32 bits of the fractional parts of the cube

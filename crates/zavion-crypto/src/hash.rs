@@ -34,13 +34,14 @@
 //!
 //! # Which hash goes where
 //!
-//! | Use                       | Function            | Why                            |
-//! |---------------------------|---------------------|--------------------------------|
-//! | Proof-of-work block hash  | [`sha256d`]         | see below                      |
-//! | Transaction id            | [`tags::TXID`]      | domain separated               |
-//! | Signature payload         | [`tags::SIGHASH`]   | must never collide with a txid |
-//! | Merkle leaf / branch      | [`tags::MERKLE_*`]  | blocks the attack above        |
-//! | Address from a public key | [`tags::ADDRESS`]   | domain separated               |
+//! | Use                       | Function                 | Why                            |
+//! |---------------------------|--------------------------|--------------------------------|
+//! | Proof-of-work block hash  | [`sha256d`]              | see below                      |
+//! | Transaction id            | [`tags::TXID`]           | domain separated               |
+//! | Signature payload         | [`tags::SIGHASH`]        | must never collide with a txid |
+//! | Merkle leaf               | [`tags::MERKLE_LEAF`]    | blocks the attack above        |
+//! | Merkle branch             | [`tags::MERKLE_BRANCH`]  | must differ from the leaf tag  |
+//! | Address from a public key | [`tags::ADDRESS`]        | domain separated               |
 //!
 //! ## Why proof-of-work uses plain double-SHA-256 instead of a tagged hash
 //!
@@ -91,7 +92,8 @@ fn finish(h: Sha256) -> Hash256 {
 /// A precomputed domain separator.
 ///
 /// Building a `Tag` hashes the tag string once; every subsequent hash reuses the
-/// 64-byte prefix. Construct them as `static`s via [`OnceLock`], never in a loop.
+/// 64-byte prefix. Construct them as `static`s via [`std::sync::OnceLock`],
+/// never in a loop.
 #[derive(Debug, Clone)]
 pub struct Tag {
     prefix: [u8; 64],

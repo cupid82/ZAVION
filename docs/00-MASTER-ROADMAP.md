@@ -7,7 +7,8 @@
 > **Supply cap:** 100,000,000 ZON · **Addresses:** `zon1…` / `tzon1…` / `rzon1…`
 
 **Status:** Milestone 0 and Milestone 1 are **built, tested and running.**
-177 tests pass. See [LEARNING-LOG.md](LEARNING-LOG.md) for what exists today.
+180 tests pass, 2 ignored. See [LEARNING-LOG.md](LEARNING-LOG.md) for what exists
+today, and [01-ARCHITECTURE.md](01-ARCHITECTURE.md) for how the crates fit together.
 
 ---
 

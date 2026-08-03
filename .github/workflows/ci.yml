@@ -1,0 +1,108 @@
+# Zavion — continuous integration
+#
+# WHY THIS EXISTS, beyond "green tick looks nice":
+#
+#   1. The dev machine is Windows/GNU with no rustup (see docs/TOOLCHAIN.md).
+#      CI is the only place this code is ever built on Linux/MSVC-free stable
+#      with a *clean* target dir. "Works on my machine" is not a property a
+#      consensus implementation is allowed to have.
+#   2. `cargo audit` is the only automated check that notices a dependency
+#      picked up a published vulnerability while you were asleep. Every crate
+#      in a consensus path is supply-chain surface.
+#   3. Clippy with `-D warnings` keeps the lint debt at zero. Lint debt is
+#      compound interest: at 40 warnings nobody reads warning 41.
+#
+# The toolchain is READ FROM rust-toolchain.toml rather than hardcoded here.
+# Two sources of truth for a compiler version is how a build starts differing
+# from the one that produced the binary you shipped.
+
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+# A superseded run tells you nothing. Cancel it and save the runner minutes.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  # NOTE: deliberately NOT setting a global `RUSTFLAGS: -D warnings`.
+  # Cargo passes RUSTFLAGS to *dependencies* too, so one deprecation warning in
+  # a crate we do not control turns CI red for code nobody here can fix.
+  # `cargo clippy` already runs the rustc lint set over the workspace crates,
+  # so `-D warnings` on the clippy step covers our own code and only our own.
+
+jobs:
+  build:
+    name: fmt · clippy · test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # Single source of truth: parse the pinned channel out of the file that
+      # already pins it. If someone bumps rust-toolchain.toml, CI follows.
+      - name: Read pinned toolchain
+        id: toolchain
+        run: |
+          channel=$(grep -oP '^\s*channel\s*=\s*"\K[^"]+' rust-toolchain.toml)
+          if [ -z "$channel" ]; then
+            echo "::error::could not read [toolchain].channel from rust-toolchain.toml"
+            exit 1
+          fi
+          echo "channel=$channel" >> "$GITHUB_OUTPUT"
+          echo "Pinned toolchain: $channel"
+
+      - name: Install Rust ${{ steps.toolchain.outputs.channel }}
+        uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: ${{ steps.toolchain.outputs.channel }}
+          components: rustfmt, clippy
+
+      - uses: Swatinem/rust-cache@v2
+
+      # Order matters: cheapest and most likely to fail goes first, so a
+      # formatting slip does not cost a full test compile to discover.
+      - name: cargo fmt --check
+        run: cargo fmt --all -- --check
+
+      - name: cargo clippy
+        run: cargo clippy --workspace --all-targets --all-features -- -D warnings
+
+      - name: cargo test
+        run: cargo test --workspace --all-features
+
+      # Docs contain executable examples and intra-doc links. A broken link in
+      # the API docs is a broken promise to whoever reads them next.
+      - name: cargo doc
+        env:
+          RUSTDOCFLAGS: "-D warnings"
+        run: cargo doc --workspace --no-deps --document-private-items
+
+  audit:
+    name: cargo audit
+    runs-on: ubuntu-latest
+    # Separate job on purpose: a new advisory published against a transitive
+    # dependency is important, but it is not the same signal as "the code you
+    # just pushed is broken." Keep the two failures distinguishable.
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Read pinned toolchain
+        id: toolchain
+        run: echo "channel=$(grep -oP '^\s*channel\s*=\s*\"\K[^\"]+' rust-toolchain.toml)" >> "$GITHUB_OUTPUT"
+
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: ${{ steps.toolchain.outputs.channel }}
+
+      # Prebuilt binary — compiling cargo-audit from source on every run costs
+      # about four minutes for zero extra assurance.
+      - uses: taiki-e/install-action@cargo-audit
+
+      - name: cargo audit
+        run: cargo audit --deny warnings

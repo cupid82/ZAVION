@@ -16,6 +16,11 @@
 *.keystore
 wallet*.json
 keystore*.json
+# w.json is the throwaway name used in this repo's own doc examples.
+# (No trailing comments in this file — gitignore treats them as part of the pattern.)
+w.json
+*.wallet.json
+*.keystore.json
 *.key
 *.seed
 mnemonic*
@@ -27,6 +32,10 @@ password*.txt
 /data
 /devnet
 *.redb
+
+# Logs. A node log contains peer IPs, and a debug log can contain far more.
+*.log
+/logs
 
 # Editors / OS
 .vscode/

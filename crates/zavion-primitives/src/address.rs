@@ -232,7 +232,7 @@ impl fmt::Debug for Address {
 
 impl FromStr for Address {
     type Err = Error;
-    /// Parses a *mainnet* address. Use [`Address::decode`] for other networks.
+    /// Parses a *mainnet* address. Use [`Address::from_bech32`] for other networks.
     fn from_str(s: &str) -> Result<Self> {
         Address::from_bech32(s, HRP_MAINNET)
     }

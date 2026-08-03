@@ -136,37 +136,37 @@ bite you at the worst possible moment.
   **Verify:** run `setx PATH "D:\zavion\.toolchain\extract\Rust\bin;%PATH%"`, open a **brand new** terminal, then `cargo --version` → should print `cargo 1.97.1`.
   Until you do this, every single command needs a full path prefix. It is 30 seconds and you will feel it every session for a year.
 
-- [ ] **0.2** Confirm the baseline yourself. Do not trust this document.
+- [x] **0.2** Confirm the baseline yourself. Do not trust this document.
   **Verify:** `cargo test --workspace` → **180 passed, 2 ignored, 0 failed**.
   **Explain:** why does a project this small have 180 tests? (Answer: because they are adversarial — every bit flip, every address mutation — not confirmatory.)
 
-- [ ] **0.3** Fix the stale test count.
+- [x] **0.3** Fix the stale test count.
   **Ask Claude:** "In `docs/00-MASTER-ROADMAP.md`, line 10 says 177 tests. The real number is 180 passing and 2 ignored. Fix that line and search the whole repo for any other stale test counts."
   **Verify:** `grep -rn "177" docs/ README.md` returns nothing about tests.
 
-- [ ] **0.4** Kill the dead link.
+- [x] **0.4** Kill the dead link.
   **Ask Claude:** "`docs/00-MASTER-ROADMAP.md` references `docs/01-ARCHITECTURE.md`, which does not exist. Write it: the crate layout, the dependency graph with arrows, the six-layer model, and the rule that a crate may never depend on anything to its right. Keep it under 200 lines and make every diagram ASCII so it renders on GitHub."
   **Verify:** `ls docs/01-ARCHITECTURE.md` and click the link on GitHub after pushing.
 
-- [ ] **0.5** Move your design decisions into the repo.
+- [x] **0.5** Move your design decisions into the repo.
   **Ask Claude:** "Create `docs/02-DESIGN-DECISIONS.md` with a table of every settled protocol decision — language, ledger model, signatures, hash, merkle shape, money type, serialization, address encoding, database, P2P, consensus, `overflow-checks`, `verify_strict` — each with the alternative we rejected and why. Then a second table of pending decisions with the milestone that forces them."
   **Explain:** why does a portfolio repo need this file more than it needs more code?
 
-- [ ] **0.6** Check the ignore rules are actually right.
+- [x] **0.6** Check the ignore rules are actually right.
   **Verify:** `cat .gitignore` — must contain `/target`, `/.toolchain`, `*.log`, and now also `*.json` keystores and `pw.txt`. Then `git status --short` must be empty. A committed private key is unrecoverable — GitHub caches everything.
 
 - [ ] **0.7** Add continuous integration.
   **Ask Claude:** "Add `.github/workflows/ci.yml` that runs on push and PR to main: `cargo fmt --all --check`, `cargo clippy --workspace --all-targets -- -D warnings`, `cargo test --workspace`, and `cargo audit`. Pin the toolchain from `rust-toolchain.toml`. Use the stable ubuntu runner."
   **Verify:** push, then watch the green tick appear on GitHub.
 
-- [ ] **0.8** Install the tools you will need later, once.
+- [x] **0.8** Install the tools you will need later, once.
   **Verify:** `cargo install cargo-audit cargo-fuzz cargo-nextest` then `cargo audit` → should report no known vulnerabilities.
 
-- [ ] **0.9** Start a confusion log inside the repo.
+- [x] **0.9** Start a confusion log inside the repo.
   **Ask Claude:** "Create `docs/CONFUSION-LOG.md` with a simple table: Date | What I did not understand | Milestone | Resolved? | Answer in my own words."
   This is the single most useful habit in the whole project. Every time Claude writes something you do not follow and you move on anyway — **that is fine** — but write it down. Undocumented confusion compounds. Documented confusion is just a to-do.
 
-- [ ] **0.10** Write down the workflow you will use for the next year.
+- [x] **0.10** Write down the workflow you will use for the next year.
   **Ask Claude:** "Add a `## Working agreement` section to `CLAUDE.md` at the repo root: (1) never make a protocol decision without stating the trade-off and asking me to confirm, (2) after every feature, write adversarial tests that would catch a subtly wrong version, (3) quiz me strictly at the end of every session, (4) never change a constant to make a test pass."
   **Verify:** `ls CLAUDE.md` — Claude Code reads this automatically every session from now on.
 
@@ -174,7 +174,7 @@ bite you at the worst possible moment.
   **Ask Claude:** "Give me three options for Zavion's block reward and emission curve — Bitcoin-style halving, smooth exponential decay, and halving-with-tail-emission. For each: the emission curve to the 100,000,000 ZON cap at 15-second blocks, and what pays for security once the reward approaches zero. Do not pick for me. Give me the trade-offs and let me decide."
   **Explain:** write your choice and *why* into `docs/02-DESIGN-DECISIONS.md` **in your own words**. If you cannot write the trade-off yourself, you have not made a decision — you have accepted a default.
 
-- [ ] **0.12** Commit and push.
+- [x] **0.12** Commit and push.
   **Commit:** `git add -A && git commit -m "Phase 0: CI, docs fixed, design decisions recorded" && git push origin main`
 
 ---
@@ -198,7 +198,7 @@ them *yours*. Everything after this depends on the crypto core being correct
 - [ ] **1.3** Log every question you got wrong into `docs/CONFUSION-LOG.md`, with what you actually misunderstood — not just the right answer.
 
 - [ ] **1.4** Run every single CLI subcommand at least once.
-  **Verify:** `cargo run -p zavion-cli -- demo`, then `target/debug/zavion.exe target 0x1d00ffff`, `amount --zon 10.5`, `hash sha256 --text "hello zavion"`, `hash tags`, `merkle root <h1> <h2> <h3>`.
+  **Verify:** `cargo run -p zavion-cli -- demo`, then `target/debug/zavion.exe target 0x1d00ffff`, `amount 10.5` (positional — `--zeps` switches it to raw zep), `hash sha256 --text "hello zavion"`, `hash tags`, `merkle root <h1> <h2> <h3>`, `merkle proof --index 1 <h1> <h2> <h3>`.
   You have not run your own binary if you cannot describe what `demo` prints.
 
 - [ ] **1.5** Break an address on purpose.
