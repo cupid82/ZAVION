@@ -1,0 +1,13 @@
+# Git on Windows defaults to core.autocrlf=true, which rewrites every checked-out
+# file to CRLF. That makes line endings a property of whoever cloned the repo, so
+# the same file can show up as "entirely changed" on one machine and clean on
+# another. Pin it instead: text files are LF in the repo and LF in the working
+# copy, on every platform.
+* text=auto eol=lf
+
+# Never touch bytes that are not text. Line-ending translation on a binary is
+# silent corruption.
+*.png binary
+*.jpg binary
+*.pdf binary
+*.redb binary

@@ -1,0 +1,20 @@
+[package]
+name         = "zavion-primitives"
+description  = "Core value types for the Zavion Network: Hash256, Address, Amount, U256, compact difficulty targets."
+version.workspace      = true
+edition.workspace      = true
+license.workspace      = true
+repository.workspace   = true
+authors.workspace      = true
+rust-version.workspace = true
+
+# NOTE: there is deliberately no `bech32` dependency. Address encoding is
+# protocol, not plumbing, so `src/bech32m.rs` implements BIP-350 from scratch
+# and is validated against the official BIP-350 test vectors.
+[dependencies]
+hex        = { workspace = true }
+thiserror  = { workspace = true }
+serde      = { workspace = true }
+
+[dev-dependencies]
+serde_json = { workspace = true }

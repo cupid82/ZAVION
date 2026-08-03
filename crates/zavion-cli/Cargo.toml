@@ -1,0 +1,23 @@
+[package]
+name         = "zavion-cli"
+description  = "Command-line tools for the Zavion Network: wallets, hashing, merkle proofs, difficulty."
+version.workspace      = true
+edition.workspace      = true
+license.workspace      = true
+repository.workspace   = true
+authors.workspace      = true
+rust-version.workspace = true
+
+[[bin]]
+name = "zavion"
+path = "src/main.rs"
+
+[dependencies]
+zavion-primitives = { workspace = true }
+zavion-codec      = { workspace = true }
+zavion-crypto     = { workspace = true }
+
+clap       = { workspace = true }
+anyhow     = { workspace = true }
+hex        = { workspace = true }
+serde_json = { workspace = true }

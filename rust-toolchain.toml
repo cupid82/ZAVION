@@ -1,0 +1,23 @@
+# Pinned compiler version.
+#
+# WHY THIS MATTERS FOR A BLOCKCHAIN, and not just for tidiness:
+#
+# Consensus is agreement on a computation. If two nodes compile the same source
+# with different compilers and get even slightly different behaviour — a
+# different float rounding, a different iteration order, a different overflow
+# outcome — they can disagree about whether a block is valid, and the network
+# partitions. Reproducible builds start with a pinned toolchain.
+#
+# It also lets anyone verify that a published binary was built from the published
+# source, which is the only real defence against a malicious release.
+#
+# NOTE: on this machine rustup is not installed (see docs/TOOLCHAIN.md — McAfee
+# blocks rustup-init.exe, so Rust was installed by extracting the official MSI).
+# That means this file is currently INERT here. It is committed anyway so that
+# anyone cloning the repo with a normal rustup setup gets exactly this compiler.
+
+[toolchain]
+channel    = "1.97.1"
+components = ["rustfmt", "clippy"]
+targets    = ["x86_64-pc-windows-gnu"]
+profile    = "default"

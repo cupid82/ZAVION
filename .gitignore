@@ -1,0 +1,36 @@
+# Build output
+/target
+**/*.rs.bk
+*.pdb
+
+# Local toolchain (900 MB of mingw + Rust — see docs/TOOLCHAIN.md to reproduce)
+/.toolchain
+
+# ---------------------------------------------------------------------------
+# KEY MATERIAL — the most important lines in this file.
+#
+# A keystore is encrypted, but committing one publishes the ciphertext, the salt
+# and the KDF parameters to anyone who ever clones the repo, forever, with an
+# unlimited offline attack budget. Git history is not deletable in practice.
+# ---------------------------------------------------------------------------
+*.keystore
+wallet*.json
+keystore*.json
+*.key
+*.seed
+mnemonic*
+pw.txt
+password*.txt
+/secrets/
+
+# Node data
+/data
+/devnet
+*.redb
+
+# Editors / OS
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db

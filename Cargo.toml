@@ -1,0 +1,104 @@
+#
+# Zavion Network — workspace root
+# =================================
+# Native coin: Zavion (ZON).  Smallest unit: 1 zep = 1e-8 ZON.
+#
+# WHY A CARGO WORKSPACE (and not one big crate)?
+#   1. Compile-time firewalls. `zavion-consensus` must never accidentally depend
+#      on `zavion-rpc`. The crate graph makes illegal dependencies a *compile
+#      error* instead of a code-review comment.
+#   2. Incremental builds. Touching the RPC server must not rebuild the
+#      cryptography.
+#   3. Auditability. A security auditor can read `zavion-crypto` in isolation
+#      and know nothing else influences it.
+#   4. Reusability. Light clients, explorers and SDKs link only the crates they
+#      need — a browser wasm wallet should not pull in redb or tokio.
+#
+# This mirrors how real chains are laid out: reth, Bitcoin Core's libbitcoinkernel,
+# and Solana's monorepo all enforce the same layering.
+#
+[workspace]
+resolver = "2"
+members = [
+    "crates/zavion-primitives",
+    "crates/zavion-codec",
+    "crates/zavion-crypto",
+    "crates/zavion-cli",
+]
+
+[workspace.package]
+version      = "0.1.0"
+edition      = "2021"
+license      = "MIT OR Apache-2.0"
+repository   = "https://github.com/zavion-network/zavion"
+authors      = ["Zavion Network contributors"]
+rust-version = "1.75"
+
+[workspace.dependencies]
+# ---- internal ----
+zavion-primitives = { path = "crates/zavion-primitives" }
+zavion-codec      = { path = "crates/zavion-codec" }
+zavion-crypto     = { path = "crates/zavion-crypto" }
+
+# ---- cryptography ----
+# sha2:            RustCrypto SHA-256. Audited, constant-time-ish, SIMD backends.
+#                  We ALSO hand-write SHA-256 in zavion-crypto::sha256_ref to learn
+#                  it, and differentially test the two against each other.
+# ed25519-dalek:   Ed25519 signatures. Deterministic (no RNG at sign time => no
+#                  catastrophic nonce reuse like Sony's PS3 ECDSA break), fast
+#                  batch verification, 32-byte keys, 64-byte signatures.
+# curve25519-dalek: transitively used; pinned for the `zeroize` feature.
+# argon2 + chacha20poly1305: keystore encryption (memory-hard KDF + AEAD).
+sha2                = { version = "0.10" }
+ed25519-dalek       = { version = "2",    features = ["rand_core", "zeroize"] }
+argon2              = { version = "0.5" }
+chacha20poly1305    = { version = "0.10" }
+rand                = { version = "0.8" }
+rand_core           = { version = "0.6" }
+zeroize             = { version = "1",    features = ["derive"] }
+subtle              = { version = "2" }
+
+# ---- encoding ----
+# NOTE: no `bech32` crate. BIP-350 bech32m is implemented from scratch in
+# zavion-primitives::bech32m and checked against the official test vectors —
+# address encoding is protocol, and protocol should not be a dependency.
+hex                 = { version = "0.4" }
+
+# ---- errors / utils ----
+thiserror           = { version = "1" }
+anyhow              = { version = "1" }
+# clap with `color` DISABLED on purpose.
+#
+# The colour feature pulls in anstream -> anstyle-wincon -> windows-sys, and
+# windows-sys uses `raw-dylib`, which on the GNU toolchain requires dlltool to
+# shell out to the GNU assembler. Beyond the toolchain friction, coloured help
+# text is worth close to nothing in a tool whose output is usually piped, and
+# every transitive dependency in a security-sensitive project is supply-chain
+# surface. Dropping it removes 8 crates.
+clap                = { version = "4", default-features = false, features = [
+    "std", "derive", "help", "usage", "error-context", "suggestions",
+] }
+serde               = { version = "1",    features = ["derive"] }
+serde_json          = { version = "1" }
+
+[profile.release]
+# Consensus code must be fast, but must NEVER be fast *and wrong*.
+# overflow-checks = true in release is deliberate and non-negotiable: a silent
+# u64 wrap in a balance computation is a mint-infinite-money bug. We would
+# rather panic (and halt the node) than inflate the supply. Bitcoin uses
+# explicit checked arithmetic everywhere for the same reason.
+opt-level       = 3
+lto             = "thin"
+codegen-units   = 1
+panic           = "unwind"
+overflow-checks = true
+debug           = 1
+
+[profile.bench]
+inherits  = "release"
+debug     = true
+
+# Dependencies stay optimized even in dev builds, otherwise Argon2 and Ed25519
+# make the test suite unbearably slow.
+[profile.dev.package."*"]
+opt-level = 3

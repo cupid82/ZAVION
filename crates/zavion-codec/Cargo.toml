@@ -1,0 +1,16 @@
+[package]
+name         = "zavion-codec"
+description  = "Canonical, deterministic binary serialization for Zavion consensus data."
+version.workspace      = true
+edition.workspace      = true
+license.workspace      = true
+repository.workspace   = true
+authors.workspace      = true
+rust-version.workspace = true
+
+[dependencies]
+zavion-primitives = { workspace = true }
+thiserror         = { workspace = true }
+
+[dev-dependencies]
+hex = { workspace = true }
