@@ -49,7 +49,26 @@ zavion-crypto     = { path = "crates/zavion-crypto" }
 #                  batch verification, 32-byte keys, 64-byte signatures.
 # curve25519-dalek: transitively used; pinned for the `zeroize` feature.
 # argon2 + chacha20poly1305: keystore encryption (memory-hard KDF + AEAD).
+#
+# pbkdf2:          BIP-39's seed stretch: PBKDF2-HMAC-SHA512, 2048 iterations.
+#                  `default-features = false` drops the `simple` feature and with
+#                  it the whole password-hash / base64ct tree, which exists to
+#                  produce "$pbkdf2-sha256$..." strings we never emit. What is
+#                  left is `pbkdf2_hmac`, ~200 lines over `hmac` and `sha2`.
+#
+#                  NOTE: 2048 iterations is *weak* by 2026 standards, and we do
+#                  it anyway because it is the number in BIP-39. Deviating would
+#                  make our seeds unreadable by every other wallet, which is a
+#                  far worse outcome than a stretch that a passphrase-less
+#                  mnemonic does not depend on for its security anyway — the
+#                  entropy already lives in the 128-256 bits of the phrase.
+# unicode-normalization: NFKD for mnemonics and passphrases. BIP-39 mandates it,
+#                  and it is protocol: "é" written as one codepoint and as e+́
+#                  are the same passphrase to a user and two different seeds to
+#                  a byte comparison.
 sha2                = { version = "0.10" }
+pbkdf2              = { version = "0.12", default-features = false, features = ["hmac"] }
+unicode-normalization = { version = "0.1" }
 ed25519-dalek       = { version = "2",    features = ["rand_core", "zeroize"] }
 argon2              = { version = "0.5" }
 chacha20poly1305    = { version = "0.10" }
@@ -80,6 +99,14 @@ clap                = { version = "4", default-features = false, features = [
 ] }
 serde               = { version = "1",    features = ["derive"] }
 serde_json          = { version = "1" }
+
+# ---- dev only ----
+# proptest: property-based testing. Hand-written tests check the cases we thought
+# of; a property test checks the cases we did not. Used for conservation laws —
+# "entropy -> mnemonic -> entropy is the identity" — where the invariant is easy
+# to state and the space is far too large to enumerate. Dev-dependency only: it
+# never ships in a node binary.
+proptest            = { version = "1" }
 
 [profile.release]
 # Consensus code must be fast, but must NEVER be fast *and wrong*.

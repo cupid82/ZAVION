@@ -40,6 +40,7 @@ Two tables: **settled** (changing one now means a hard fork or a rewrite) and
 | 22 | Toolchain | **pinned in `rust-toolchain.toml`** | whatever is installed | Reproducible consensus builds. Two nodes compiling the same source with different compilers is how a partition starts. |
 | 23 | Unsafe code | **`#![forbid(unsafe_code)]` in primitives** | allow where fast | A 76-test crate that provably contains no UB is a crate an auditor can finish reading. |
 | 24 | Emission schedule | **Bitcoin-style halving: 5 ZON initial, halving every 10,000,000 blocks** | smooth exponential decay · halving with tail emission | See §Emission below — the long version. Short version: `reward(height)` stays a **pure function of height**, which keeps coinbase validation free of state. |
+| 25 | Mnemonic whitespace | **parse leniently, derive from the canonical form** | reject anything but single spaces · derive from the raw input string | See §Mnemonic parsing below. `from_phrase` splits on any whitespace run, then re-joins with single spaces, and `to_seed` uses *that* string. So a phrase with a double space and the clean phrase produce **one** wallet. Case is still rejected. |
 
 ### Fixed constants
 
@@ -196,6 +197,48 @@ Three things make that acceptable here:
 > decay, and what you actually think pays for security in year 138.
 >
 > *(Replace this quote block. Do not delete the section above it.)*
+
+---
+
+## Mnemonic parsing — DECIDED BY CLAUDE, Phase 2.6 (2026-08-04)
+
+⚠️ **This one was not brought to you before it was written.** You asked for
+phase 2 built in one pass, and this decision sat inside step 2.6. It is a
+wallet-format decision, so it belongs to you — the whole of it is three lines in
+`Mnemonic::from_phrase`, and reversing it is cheap. Read it and either keep it
+or tell me to flip it.
+
+### The choice
+
+`Mnemonic::from_phrase` splits the input on **any run of whitespace**, then
+stores the words as indices. `phrase()` re-emits them joined by single spaces,
+and `to_seed` derives from **that canonical string**, never from what the caller
+passed in.
+
+So `"army  van …"` (two spaces), `"army\tvan …"`, and `"  army van … \n"` all
+parse, and all give the same seed as the clean phrase. Case is **not** tolerated:
+`"Abandon"` is rejected as an unknown word.
+
+### The trade-off
+
+| | Kept | Cost |
+|---|---|---|
+| **This choice** | A phrase pasted out of a text file, an email, or a PDF still restores. Sloppy spacing can never fork a wallet, because the sloppiness is discarded before the KDF sees it. | Diverges from `python-mnemonic`, which NFKD-normalises the *raw* string and feeds that to PBKDF2. For malformed input only, our seed differs from theirs. |
+| **Strict single-space** | Byte-identical behaviour with every other implementation, including on malformed input. | A user with a correct phrase and a stray newline is told their seed phrase is invalid. That is the failure mode that makes people give up on a restore. |
+| **Lenient parse, raw-string seed** | Matches `python-mnemonic` exactly. | The worst of both: `"a  b"` and `"a b"` both parse and give **two different wallets**. This is the option to never pick. |
+
+### When the divergence actually bites
+
+Only if someone typed a *malformed* phrase into another wallet, funded it, and
+then restored here. Any phrase this project generates is canonical, and any
+phrase generated elsewhere is canonical, so in every ordinary path the two
+implementations agree exactly — which is what the 24 official vectors confirm.
+
+### To flip it
+
+Reject anything that is not single-space separated: replace `split_whitespace()`
+with a check that the input equals its canonical form. `untidy_whitespace_parses_to_the_same_wallet`
+is the test that would need to invert.
 
 ---
 

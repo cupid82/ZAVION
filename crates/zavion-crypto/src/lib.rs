@@ -18,6 +18,8 @@
 //!
 //! ## Module map
 //!
+//! * [`wordlist`] — the 2048 BIP-39 English words, embedded and digest-pinned.
+//! * [`bip39`] — mnemonics: the 11-bit ⇄ byte packing, [`Mnemonic`], [`Seed`].
 //! * [`sha256_ref`] — SHA-256 written from scratch. **Not used in production**;
 //!   it exists to be understood, and to differentially test the real one.
 //! * [`hash`] — the production hashing surface and the domain tag registry.
@@ -38,6 +40,7 @@
 
 #![forbid(unsafe_code)]
 
+pub mod bip39;
 pub mod error;
 pub mod hash;
 pub mod keys;
@@ -45,13 +48,16 @@ pub mod keystore;
 pub mod merkle;
 pub mod sha256_ref;
 pub mod signature;
+pub mod wordlist;
 
+pub use bip39::{pack_11_bits, unpack_11_bits, Mnemonic, Seed, WordCount};
 pub use error::{Error, Result};
 pub use hash::{sha256, sha256d, tags, Tag};
 pub use keys::{PublicKey, SecretKey};
 pub use keystore::{KdfProfile, Keystore};
 pub use merkle::{merkle_proof, merkle_root, verify_proof, MerkleProof};
 pub use signature::{verify_all, Signature};
+pub use wordlist::{english, index_of, word};
 
 #[cfg(test)]
 mod integration_tests {

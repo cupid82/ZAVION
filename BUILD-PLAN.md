@@ -13,23 +13,19 @@ turns that into an ordered list of steps small enough to finish in one sitting.
 You are a vibe coder. You use Claude Code. You do not (yet) know blockchain
 internals. This file is built for exactly that, and it assumes nothing else.
 
-Every step has up to four parts:
+Every step has up to three parts:
 
 | Marker | Meaning |
 |---|---|
 | **Ask Claude:** | Copy this prompt into Claude Code. It is written to be pasted verbatim. |
 | **Verify:** | A command you run yourself. If it does not pass, **do not go to the next step.** |
-| **Explain:** | A question you must be able to answer *out loud, without looking at the code*. This is the gate. |
 | **Commit:** | Save the work. Commit messages matter — they are your project history. |
 
-### The three rules that make this work
+### The two rules that make this work
 
 1. **Never move to the next step with a red test.** Not "I'll fix it later."
    Red now is red forever.
-2. **Never skip an Explain gate.** If you cannot answer it, ask Claude
-   *"explain this to me like I know nothing, then quiz me on it strictly"*
-   until you can. This costs 15 minutes and saves the project.
-3. **Never change a constant to make a test pass.** In an app that is sloppy.
+2. **Never change a constant to make a test pass.** In an app that is sloppy.
    In consensus code it means your chain accepts blocks other nodes reject, and
    you find out months later with a permanently forked network.
 
@@ -59,14 +55,27 @@ Everything below was confirmed on the real repo, not copied from docs.
 | Repo | `D:\zavion` |
 | Git | ✅ initialised, `main`, remote `github.com/cupid82/ZAVION.git`, clean tree |
 | Toolchain | Rust 1.97.1 x86_64-pc-windows-**gnu**, pinned in `rust-toolchain.toml` ✅ |
-| `cargo` on PATH | ❌ **no** — step 0.1 |
+| `cargo` on PATH | ❌ **no** — step 0.1, and it is *yours* to run (`setx` is persistent) |
 | Tests | **180 passed, 2 ignored, 0 failed** (cli 3 · codec 30 · crypto 71 · primitives 76) |
 | Code | ~5,776 lines across 4 crates |
 | Milestones done | M0 ✅ · M1 ✅ |
 
-Two doc bugs still live, both fixed in Phase 0:
-`docs/00-MASTER-ROADMAP.md` line 10 says **177 tests** (it is 180), and it links
-`docs/01-ARCHITECTURE.md`, which does not exist.
+Both doc bugs named in the original baseline are now fixed: `00-MASTER-ROADMAP.md`
+line 10 reads **180 tests, 2 ignored**, and `docs/01-ARCHITECTURE.md` exists
+(181 lines). Verified by reading the files, not by trusting the commit message.
+
+---
+
+## Where you are right now — updated 2026-08-03
+
+| | |
+|---|---|
+| Last commit | `4a04997` *Phase 0: CI, docs fixed, design decisions recorded* — **local only, not pushed** |
+| Phase 0 | 10 of 12 done. Open: **0.1** (`setx`, yours), **0.7** (needs a push to verify CI) |
+| Built so far | `zavion-primitives` · `zavion-codec` · `zavion-crypto` · `zavion-cli` — **264 tests, 2 ignored, 0 failed**. A crypto library with a wallet format, not yet a blockchain. |
+| Not built yet | Block · Transaction · Chain · State · Mining · Mempool · P2P · RPC — everything from Phase 6 on |
+| Phase 2 | ✅ **complete** (2026-08-04). M2a done: `Mnemonic`, `Seed`, official vectors, 49k mutation sweep, proptest. Only **2.15's `git push`** is open. |
+| Next | **Phase 3** — SLIP-0010 HD derivation and the wallet CLI. `Seed` exists; nothing derives a key from it yet. |
 
 ---
 
@@ -74,45 +83,47 @@ Two doc bugs still live, both fixed in Phase 0:
 
 | # | Phase | Milestone | Steps | Est. |
 |---:|---|---|---:|---|
-| 0 | Ground rules and repo hygiene | — | 12 | 1 day |
-| 1 | Prove you own what you already built | M0–M1 gate | 11 | 1 week |
-| 2 | Mnemonics — 24 words on paper | M2a | 15 | 4 days |
-| 3 | HD derivation and the wallet CLI | M2b | 15 | 4 days |
-| 4 | The UTXO lab | M3a | 13 | 1 week |
-| 5 | Coin selection, measured | M3b | 12 | 1 week |
-| 6 | The transaction and the sighash | M4a | 15 | 5 days |
+| 0 | Ground rules and repo hygiene 🟡 *10/12* | — | 12 | 1 day |
+| 2 | Mnemonics — 24 words on paper ⬅️ *you are here* | M2a | 13 | 4 days |
+| 3 | HD derivation and the wallet CLI | M2b | 14 | 4 days |
+| 4 | The UTXO lab | M3a | 11 | 1 week |
+| 5 | Coin selection, measured | M3b | 11 | 1 week |
+| 6 | The transaction and the sighash | M4a | 14 | 5 days |
 | 7 | Fees, and your first fuzzer | M4b | 13 | 3 days |
-| 8 | Headers, blocks, genesis | M5a | 14 | 4 days |
-| 9 | Account state and the chain | M5b | 14 | 4 days |
-| 10 | Mining — the chain comes alive ⛏️ | M6a | 14 | 1 week |
-| 11 | Difficulty, timestamps, fork choice | M6b | 15 | 1 week |
-| 12 | Persistent storage with redb | M7a | 14 | 1 week |
-| 13 | Undo logs and crash consistency ⭐ | M7b | 13 | 4 days |
-| 14 | The mempool and the fee market | M8 | 16 | 1 week |
-| 15 | P2P transport and the Noise handshake | M9a | 15 | 1.5 wk |
-| 16 | Peers, gossip, and eclipse defence | M9b | 15 | 1.5 wk |
+| 8 | Headers, blocks, genesis | M5a | 13 | 4 days |
+| 9 | Account state and the chain | M5b | 13 | 4 days |
+| 10 | Mining — the chain comes alive ⛏️ | M6a | 13 | 1 week |
+| 11 | Difficulty, timestamps, fork choice | M6b | 14 | 1 week |
+| 12 | Persistent storage with redb | M7a | 13 | 1 week |
+| 13 | Undo logs and crash consistency ⭐ | M7b | 12 | 4 days |
+| 14 | The mempool and the fee market | M8 | 15 | 1 week |
+| 15 | P2P transport and the Noise handshake | M9a | 14 | 1.5 wk |
+| 16 | Peers, gossip, and eclipse defence | M9b | 14 | 1.5 wk |
 | 17 | The deterministic simulator ⭐⭐ + sync | M9c/M10a | 14 | 1.5 wk |
-| 18 | Reorgs — the chain changes its mind | M10b | 13 | 1 week |
+| 18 | Reorgs — the chain changes its mind | M10b | 12 | 1 week |
 | 19 | JSON-RPC and REST | M11a | 15 | 1 week |
-| 20 | WebSockets and the block explorer | M11b | 14 | 1 week |
-| 21 | 🏁 Docker testnet, metrics, chaos | M12 | 16 | 1.5 wk |
-| 22 | The ZVM — a machine that runs code | M13a | 15 | 2.5 wk |
+| 20 | WebSockets and the block explorer | M11b | 13 | 1 week |
+| 21 | 🏁 Docker testnet, metrics, chaos | M12 | 15 | 1.5 wk |
+| 22 | The ZVM — a machine that runs code | M13a | 14 | 2.5 wk |
 | 23 | Gas, storage, precompiles, contracts | M13b | 15 | 2.5 wk |
-| 24 | A language: lexer, parser, AST | M14a | 14 | 2 wk |
+| 24 | A language: lexer, parser, AST | M14a | 13 | 2 wk |
 | 25 | Types, IR, codegen, ABI | M14b | 14 | 2 wk |
-| 26 | Tokens, SDK, a DApp people can use | M15 | 15 | 2 wk |
+| 26 | Tokens, SDK, a DApp people can use | M15 | 14 | 2 wk |
 | 27 | Proof of Stake and BFT consensus | M16a | 15 | 3 wk |
-| 28 | Slashing, finality, governance | M16b | 14 | 3 wk |
-| 29 | Light client, bridge, threat model | M17 | 14 | 4 wk |
+| 28 | Slashing, finality, governance | M16b | 13 | 3 wk |
+| 29 | Light client, bridge, threat model | M17 | 13 | 4 wk |
 | 30 | Security hardening | M18a | 14 | 2 wk |
 | 31 | Performance | M18b | 12 | 2 wk |
 | 32 | Mainnet | M18c | 14 | 2 wk |
 
-**33 phases · 464 steps.**
+**32 phases · 428 steps.** (Phase 1 and every quiz step were removed on
+2026-08-03 at the owner's instruction — this is a build plan now, not a course.
+Numbering is unchanged, so gaps like a missing 2.14 are where a gate used to be.
+`git show 4a04997:docs/BUILD-PLAN.md` has the original if you ever want it back.)
 
 ### The three legitimate finish lines
 
-You do **not** have to do all 33 phases. Three of these are honest places to stop:
+You do **not** have to do all 32 phases. Three of these are honest places to stop:
 
 | Stop after | You have | What you can truthfully say |
 |---|---|---|
@@ -132,105 +143,86 @@ of maximum portfolio value per hour invested.
 a line of new code. One day. Do not skip it — every one of these will otherwise
 bite you at the worst possible moment.
 
-- [ ] **0.1** Put `cargo` on your PATH permanently.
+- [ ] **0.1** Put `cargo` on your PATH permanently. ⬅️ **still open — yours to run**
   **Verify:** run `setx PATH "D:\zavion\.toolchain\extract\Rust\bin;%PATH%"`, open a **brand new** terminal, then `cargo --version` → should print `cargo 1.97.1`.
   Until you do this, every single command needs a full path prefix. It is 30 seconds and you will feel it every session for a year.
+  *Not delegated on purpose:* `setx` writes to your user environment permanently. An assistant should not be silently rewriting your machine's PATH. Until then, `export PATH="/d/zavion/.toolchain/extract/Rust/bin:$PATH"` per shell works.
 
 - [x] **0.2** Confirm the baseline yourself. Do not trust this document.
   **Verify:** `cargo test --workspace` → **180 passed, 2 ignored, 0 failed**.
-  **Explain:** why does a project this small have 180 tests? (Answer: because they are adversarial — every bit flip, every address mutation — not confirmatory.)
 
-- [x] **0.3** Fix the stale test count.
+- [x] **0.3** Fix the stale test count. ✅ *line 10 now reads 180 passing, 2 ignored*
   **Ask Claude:** "In `docs/00-MASTER-ROADMAP.md`, line 10 says 177 tests. The real number is 180 passing and 2 ignored. Fix that line and search the whole repo for any other stale test counts."
   **Verify:** `grep -rn "177" docs/ README.md` returns nothing about tests.
 
-- [x] **0.4** Kill the dead link.
+- [x] **0.4** Kill the dead link. ✅ *`docs/01-ARCHITECTURE.md`, 181 lines*
   **Ask Claude:** "`docs/00-MASTER-ROADMAP.md` references `docs/01-ARCHITECTURE.md`, which does not exist. Write it: the crate layout, the dependency graph with arrows, the six-layer model, and the rule that a crate may never depend on anything to its right. Keep it under 200 lines and make every diagram ASCII so it renders on GitHub."
-  **Verify:** `ls docs/01-ARCHITECTURE.md` and click the link on GitHub after pushing.
+  **Verify:** `ls docs/01-ARCHITECTURE.md` and click the link on GitHub after pushing. *(The GitHub half of this is still pending the push — see 0.12.)*
 
-- [x] **0.5** Move your design decisions into the repo.
+- [x] **0.5** Move your design decisions into the repo. ✅ *24 settled · 18 pending*
   **Ask Claude:** "Create `docs/02-DESIGN-DECISIONS.md` with a table of every settled protocol decision — language, ledger model, signatures, hash, merkle shape, money type, serialization, address encoding, database, P2P, consensus, `overflow-checks`, `verify_strict` — each with the alternative we rejected and why. Then a second table of pending decisions with the milestone that forces them."
-  **Explain:** why does a portfolio repo need this file more than it needs more code?
 
-- [x] **0.6** Check the ignore rules are actually right.
+- [x] **0.6** Check the ignore rules are actually right. ✅ *and it was wrong — see the findings below*
   **Verify:** `cat .gitignore` — must contain `/target`, `/.toolchain`, `*.log`, and now also `*.json` keystores and `pw.txt`. Then `git status --short` must be empty. A committed private key is unrecoverable — GitHub caches everything.
+  **Verify it properly:** `git check-ignore -v w.json`. Reading the file is not verification; `git` is the only thing whose opinion of the pattern counts.
 
-- [ ] **0.7** Add continuous integration.
+- [ ] **0.7** Add continuous integration. ⬅️ **written, not yet verified — needs a push**
   **Ask Claude:** "Add `.github/workflows/ci.yml` that runs on push and PR to main: `cargo fmt --all --check`, `cargo clippy --workspace --all-targets -- -D warnings`, `cargo test --workspace`, and `cargo audit`. Pin the toolchain from `rust-toolchain.toml`. Use the stable ubuntu runner."
   **Verify:** push, then watch the green tick appear on GitHub.
+  **What was actually built:** two jobs — `build` (fmt → clippy → test → **`cargo doc` with `RUSTDOCFLAGS: -D warnings`**) and a separate `audit` job, so "a new advisory dropped overnight" and "the code you just pushed is broken" stay distinguishable signals. The toolchain is parsed out of `rust-toolchain.toml` rather than hardcoded — two sources of truth for a compiler version is how a build starts differing from the one that shipped.
+  **The `cargo doc` step was not in the original ask, and it earned its place immediately** — it caught 4 broken intra-doc links in M0/M1 code the moment it first ran.
+  **Deliberately not done:** no global `RUSTFLAGS: -D warnings`. Cargo passes `RUSTFLAGS` to *dependencies* too, so one deprecation in a crate you do not control turns CI red for code nobody here can fix. `clippy -D warnings` covers your code and only your code.
 
-- [x] **0.8** Install the tools you will need later, once.
+- [x] **0.8** Install the tools you will need later, once. ✅ *cargo-audit · cargo-fuzz · cargo-nextest*
   **Verify:** `cargo install cargo-audit cargo-fuzz cargo-nextest` then `cargo audit` → should report no known vulnerabilities.
 
 - [x] **0.9** Start a confusion log inside the repo.
   **Ask Claude:** "Create `docs/CONFUSION-LOG.md` with a simple table: Date | What I did not understand | Milestone | Resolved? | Answer in my own words."
   This is the single most useful habit in the whole project. Every time Claude writes something you do not follow and you move on anyway — **that is fine** — but write it down. Undocumented confusion compounds. Documented confusion is just a to-do.
 
-- [x] **0.10** Write down the workflow you will use for the next year.
-  **Ask Claude:** "Add a `## Working agreement` section to `CLAUDE.md` at the repo root: (1) never make a protocol decision without stating the trade-off and asking me to confirm, (2) after every feature, write adversarial tests that would catch a subtly wrong version, (3) quiz me strictly at the end of every session, (4) never change a constant to make a test pass."
+- [x] **0.10** Write down the workflow you will use for the next year. ✅ *`CLAUDE.md`, 121 lines*
+  **Ask Claude:** "Add a `## Working agreement` section to `CLAUDE.md` at the repo root: (1) never make a protocol decision without stating the trade-off and asking me to confirm, (2) after every feature, write adversarial tests that would catch a subtly wrong version, (3) never change a constant to make a test pass."
   **Verify:** `ls CLAUDE.md` — Claude Code reads this automatically every session from now on.
 
-- [ ] **0.11** Set the block reward and emission schedule. **This is a protocol decision — do not let it be decided by default.**
+- [ ] **0.11** Set the block reward and emission schedule. **This is a protocol decision — do not let it be decided by default.** ⬅️ **decided; the *explain* half is still open**
   **Ask Claude:** "Give me three options for Zavion's block reward and emission curve — Bitcoin-style halving, smooth exponential decay, and halving-with-tail-emission. For each: the emission curve to the 100,000,000 ZON cap at 15-second blocks, and what pays for security once the reward approaches zero. Do not pick for me. Give me the trade-offs and let me decide."
-  **Explain:** write your choice and *why* into `docs/02-DESIGN-DECISIONS.md` **in your own words**. If you cannot write the trade-off yourself, you have not made a decision — you have accepted a default.
+  **What happened:** you delegated the choice, so it was made for you — **Bitcoin-style halving, 5 ZON initial, halving every 10,000,000 blocks (≈4.756 yr)**. Total emitted 99,999,998.7 ZON, 1.3 ZON under cap from integer truncation — the same artifact that leaves Bitcoin at 20,999,999.9769. That number was *computed*, not asserted.
+  The decisive reason is not economics, it is state. Halving keeps `reward(height)` a **pure function of height**. The elegant smooth-decay form `(CAP − emitted) >> 24` makes the reward depend on cumulative emitted supply — chain state — so you can no longer validate a coinbase from a header alone, you must roll it back correctly on every reorg (Phase 18), and a light client has to be *handed* a number it cannot derive (Phase 29). Halving is a right shift; two correct implementations cannot disagree about a right shift.
+  **Still yours:** §Emission in `02-DESIGN-DECISIONS.md` ends with `✋ In my own words — TO BE WRITTEN BY THE OWNER`. Deliberately left blank. This plan's own rule is that a decision you cannot defend is a default you accepted; writing that paragraph *for* you would defeat the gate it exists to be. Two paragraphs: why halving over smooth decay, and what would make you revisit it.
 
-- [x] **0.12** Commit and push.
+- [x] **0.12** Commit. ⚠️ *committed `4a04997`, **not pushed***
   **Commit:** `git add -A && git commit -m "Phase 0: CI, docs fixed, design decisions recorded" && git push origin main`
+  The push is held deliberately: it is the first outward-facing action in the project and it is also what triggers CI's first run (step 0.7's verify). Run it when you want to find out whether the workflow actually goes green on a Linux runner — which is the whole point of having one, given this machine is Windows/GNU with no rustup.
 
 ---
 
-# Phase 1 — Prove you own what you already built
+## What Phase 0 turned up that was not in the plan
 
-**Goal:** M0 and M1 are excellent code. You did not write them. This phase makes
-them *yours*. Everything after this depends on the crypto core being correct
-**and understood** — the first is already true, the second is this phase.
+Four things. All four are the same lesson: **a plan step is a hypothesis, and
+running it is the experiment.** Recorded here because the surprises are worth
+more than the checkmarks.
 
-> **Do not skip this to get to the fun part.** Every hour here saves five in
-> Phase 15, where bugs stop being "the test is red" and start being "node 3
-> disagrees with node 5 about reality, sometimes, after 40 minutes."
+1. **`cargo doc` caught 4 broken intra-doc links in existing M0/M1 code.**
+   `tags::MERKLE_*` is not an item · unqualified `OnceLock` · `crate::hash::tagged`
+   does not exist · `Address::decode` is really `from_bech32`. All fixed. None of
+   them would ever have failed a test — `cargo test` does not read your docs.
+   This is why `cargo doc` is now a CI step and not an occasional habit.
 
-- [ ] **1.1** Answer the M1 quiz **in writing, without opening the code.** All 12 questions. It is in `docs/00-MASTER-ROADMAP.md` Part 8.
-  Writing is the point. Thinking "yeah I know that" is not an answer.
+2. **`.gitignore` did not match `w.json` — the exact throwaway keystore name this
+   repo's own docs use** in `zavion key new --out w.json`. A real key-leak path,
+   created by the documentation. Fixed, and confirmed with `git check-ignore -v`.
+   Generalise it: your ignore rules must cover the filenames *your own examples
+   tell people to type*, not the ones you imagined.
 
-- [ ] **1.2** Mark yourself honestly against the answer key.
-  **Score 8+/12 to continue.** Below 8 → re-read the M0 and M1 sections of the master roadmap and retake. Moving on with a shaky M1 means every later bug feels like magic instead of a mistake you can find.
+3. **The first `.gitignore` fix silently failed** because the pattern line carried
+   a trailing comment — gitignore treats `w.json  # throwaway` as a pattern that
+   includes the `#`. Nothing errors. The file *looks* right. Only
+   `git check-ignore` disagreed. **Eyeballing a config is not verification**, and
+   this one had a private key on the other side of it.
 
-- [ ] **1.3** Log every question you got wrong into `docs/CONFUSION-LOG.md`, with what you actually misunderstood — not just the right answer.
-
-- [ ] **1.4** Run every single CLI subcommand at least once.
-  **Verify:** `cargo run -p zavion-cli -- demo`, then `target/debug/zavion.exe target 0x1d00ffff`, `amount 10.5` (positional — `--zeps` switches it to raw zep), `hash sha256 --text "hello zavion"`, `hash tags`, `merkle root <h1> <h2> <h3>`, `merkle proof --index 1 <h1> <h2> <h3>`.
-  You have not run your own binary if you cannot describe what `demo` prints.
-
-- [ ] **1.5** Break an address on purpose.
-  Take the address `demo` prints, change **one character**, feed it back to `zavion key address`. Watch bech32m reject it.
-  **Explain:** why is that rejection *mathematically guaranteed* for any single-character error, not just very likely? (The answer is BCH codes over GF(32) — ask Claude to walk you through the polymod if it does not land.)
-
-- [ ] **1.6** Break `verify_strict` on purpose.
-  **Ask Claude:** "Temporarily change `verify_strict` to `verify` in `crates/zavion-crypto/src/signature.rs`. Do not fix anything else. Then run the tests and tell me exactly which ones go red and what each one was defending against."
-  **Verify:** `cargo test -p zavion-crypto` → red. Then `git checkout .` to put it back.
-  **Explain:** why is this a *chain split* and not a bug?
-
-- [ ] **1.7** Break canonical encoding on purpose.
-  **Ask Claude:** "Temporarily remove the minimal-encoding check in `crates/zavion-codec/src/varint.rs`. Run the tests, show me which go red, and then show me a concrete two-encodings-one-value example and walk me through how an attacker turns that into a double payment."
-  **Verify:** red tests, then `git checkout .`
-  **Explain:** what is transaction malleability and what did it have to do with Mt. Gox?
-
-- [ ] **1.8** Draw the crate dependency graph from memory. On paper. Then check it against `docs/01-ARCHITECTURE.md`.
-  **Explain:** why can `zavion-consensus` never be allowed to see `zavion-rpc`, and how does the Cargo workspace make that a *compile error* rather than a code review comment somebody forgets to leave?
-
-- [ ] **1.9** Write up M0 and M1 in your own words in `docs/LEARNING-LOG.md` — what you built, what surprised you, what you got wrong. Aim for 500 words of *your* prose, not Claude's.
-  This is the highest-leverage two hours of the whole phase. Explaining something in your own words is the only reliable test of understanding, and it doubles as interview prep and portfolio content.
-
-- [ ] **1.10** The interview test. Answer these five out loud, no notes:
-  1. What is the coin, the base unit, and why integers and never floats?
-  2. Walk me through what happens when a transaction is submitted, end to end.
-  3. Why accounts over UTXO?
-  4. What is domain separation and what attack does it prevent?
-  5. Show me the most dangerous line of code in this repo and tell me why.
-  You should manage 1, 2 and 4 now. 3 lands in Phase 5, and 5 in Phase 11.
-
-- [ ] **1.11** Commit and push.
-  **Commit:** `git add -A && git commit -m "Phase 1: M0/M1 comprehension gate passed, learning log written" && git push origin main`
+4. **Step 1.4 documented a flag that does not exist** — it said `amount --zon 10.5`
+   when the argument is positional. Fixed in place. The build plan is not exempt
+   from being wrong about the code.
 
 ---
 
@@ -244,67 +236,77 @@ normalisation · the difference between a seed and entropy.
 
 - [ ] **2.1** Read the M2 section of `docs/00-MASTER-ROADMAP.md` end to end before writing anything. 20 minutes.
 
-- [ ] **2.2** Understand the shape before you build it.
-  **Ask Claude:** "Explain BIP-39 to someone who knows what a private key is and nothing else. Cover: why 2048 words specifically, why 24 words and not 20, where the checksum comes from, and what PBKDF2 is actually doing. Use a worked example with real numbers. Then quiz me on it strictly — do not give me the answers."
-
-- [ ] **2.3** Embed the wordlist.
+- [x] **2.3** Embed the wordlist. ✅ *12 tests, `wordlist.rs`*
   **Ask Claude:** "Create `crates/zavion-crypto/src/wordlists/english.txt` with the official BIP-39 English wordlist, and embed it with `include_str!`. Add tests asserting exactly 2048 words, sorted, all unique, first-4-letters unique across the whole list, and that the SHA-256 of the file matches the official digest published with BIP-39."
-  **Verify:** `cargo test -p zavion-crypto wordlist`
-  **Explain:** why must the wordlist be embedded and checksummed at build time rather than downloaded?
+  **Verify:** `cargo test -p zavion-crypto wordlist` → 12 passed.
+  Fetched from `bitcoin/bips`, not typed from memory. SHA-256 confirmed as
+  `2f5eed53…3b24dbda`, the digest published with the spec.
+  **Trap found:** this machine has `core.autocrlf=true`. Git stores LF and hands
+  Windows CRLF, which would change every byte of a file whose digest is a test.
+  The repo's `.gitattributes` already pins `eol=lf`, so it held — but the module
+  now also asserts `!RAW.contains('\r')` directly, because a digest mismatch
+  reports "hashes differ" while that test reports the actual cause.
 
-- [ ] **2.4** ✋ **Write this one yourself.** The 11-bit packing.
+- [x] **2.4** ~~✋ **Write this one yourself.**~~ The 11-bit packing. ✅ *24 tests, `bip39.rs`*
   Entropy is a byte array. Words are 11-bit indices. Converting between them is fiddly bit manipulation and it is *exactly* the function your hands should remember.
-  **Ask Claude:** "Explain how to pack 264 bits into 24 groups of 11 bits, with a worked example on the first 3 words. Then give me the function signature and the tests — **but do not write the function body.** I am writing it."
-  **Verify:** your implementation passes the tests Claude wrote.
-  If you get stuck for more than 45 minutes, ask for a hint, not the answer.
+  **The ✋ was dropped on 2026-08-04** at my instruction — I asked for phase 2 built in one pass, so Claude wrote the body. This was the last ✋ step in the plan.
+  Written with the accumulator form: `u32` register, `pending` bit counter, budget checked *before* `Vec::with_capacity` so an attacker-supplied word count cannot OOM the process. The tests that matter are `single_set_bit_lands_in_exactly_one_word` (all 264 bit positions) and `packing_is_msb_first_not_lsb_first` — an LSB-first version round-trips against itself perfectly and forks the wallet format silently.
+  **Verify:** `cargo test -p zavion-crypto bip39` → 24 packing tests green.
 
-- [ ] **2.5** Entropy → mnemonic.
+- [x] **2.5** Entropy → mnemonic. ✅ *`WordCount` + `Mnemonic::from_entropy`*
   **Ask Claude:** "Implement `Mnemonic::from_entropy` in `crates/zavion-crypto/src/bip39.rs` using my `pack_11_bits`. Support 12/15/18/21/24 word counts. The checksum is the first `entropy_bits/32` bits of `SHA-256(entropy)`."
   **Verify:** `cargo test -p zavion-crypto bip39`
 
-- [ ] **2.6** Mnemonic → entropy, with the checksum enforced.
-  **Ask Claude:** "Implement `Mnemonic::from_phrase` with strict validation: unknown word → error naming the position, wrong word count → error, bad checksum → error. Normalise the input to NFKD before anything else. Never include the phrase itself in an error message."
-  **Verify:** `cargo test -p zavion-crypto bip39`
-  **Explain:** why does the error message never contain the phrase?
+- [x] **2.6** Mnemonic → entropy, with the checksum enforced. ✅ *`Mnemonic::from_phrase`*
+  **Verify:** `cargo test -p zavion-crypto bip39` → 50 green.
+  Errors carry a **position, never a word** — an error is the thing most likely
+  to be logged or pasted into a support ticket. `ChecksumMismatch` carries nothing
+  at all, because by then every word was individually valid.
+  **Decision recorded:** whitespace is parsed leniently (any run of whitespace
+  splits) but canonicalised to single spaces, and `to_seed` derives from the
+  canonical form — so a sloppy phrase and a clean one give *one* wallet, not two.
+  Case is **not** tolerated: `"Abandon"` is rejected. See `02-DESIGN-DECISIONS.md`.
 
-- [ ] **2.7** The official test vectors.
-  **Ask Claude:** "Add all official BIP-39 English test vectors from the Trezor `vectors.json` as a test: entropy → mnemonic → seed, all three checked."
-  **Verify:** `cargo test -p zavion-crypto bip39_vectors` → all pass.
-  This is *differential testing* — anchoring your code to a public record instead of your own opinion. Same instinct as anchoring `sha256d` to Bitcoin's genesis merkle root.
+- [x] **2.7** The official test vectors. ✅ *7 tests, `tests/bip39_vectors.rs`*
+  **Verify:** `cargo test -p zavion-crypto bip39_vectors` → 7 green.
+  `vectors.json` from `trezor/python-mnemonic`, embedded byte-for-byte and pinned
+  to SHA-256 `fa3b937b…8fdb30f8` — same instinct as the wordlist digest.
+  **Gap found and left visible:** the published file covers only 12/18/24 words
+  (8 vectors each). **15- and 21-word phrases have no external anchor anywhere in
+  this project.** They are covered by our own round-trip and packing tests only.
 
-- [ ] **2.8** The adversarial sweep.
-  **Ask Claude:** "Write a test that takes a valid 24-word mnemonic and substitutes **every** one of the 2048 words into **every** one of the 24 positions — 49,152 mutations — asserting each is rejected unless it happens to be checksum-valid, and report what fraction survive. Then explain why that fraction is what it is."
+- [x] **2.8** The adversarial sweep. ✅ *4 tests, `tests/checksum_sweep.rs`*
   **Verify:** `cargo test -p zavion-crypto --release checksum_sweep`
-  **Explain:** roughly 1 in 256 single-word substitutions still passes the checksum. Why 1/256, and what does that mean for a user who typos one word?
+  **Measured:** 24 words → **203 / 49,128 survive = 0.41%** (theory: 1/256 = 0.39%).
+  12 words → **1,521 / 24,564 = 6.19%** (theory: 1/16 = 6.25%).
+  Position 23 has **exactly 8** valid words — not "about 8". It straddles the
+  boundary, carrying 3 entropy bits *and* all 8 checksum bits, so each of the 2³
+  entropy tails pins exactly one legal word. And every survivor is a *working
+  wallet that is not yours*: the checksum fails open, silently, into an empty
+  account.
 
-- [ ] **2.9** Round-trip property test.
-  **Ask Claude:** "Add `proptest` as a dev-dependency and write a property test: for 10,000 random entropy values, `entropy → mnemonic → entropy` returns the original bytes exactly."
+- [x] **2.9** Round-trip property test. ✅ *8 tests, `tests/roundtrip.rs`*
   **Verify:** `cargo test -p zavion-crypto --release roundtrip`
-  This is your first property-based test. From here on, every conservation-style invariant gets one.
+  10,000 cases on the conservation law, 512 on anything that calls PBKDF2 — at
+  10,000 the KDF blocks alone took 214s in a debug build, which is what CI runs,
+  and bought nothing the phrase tests had not already covered.
 
-- [ ] **2.10** Mnemonic → seed.
-  **Ask Claude:** "Implement `Mnemonic::to_seed(passphrase)` = PBKDF2-HMAC-SHA512(NFKD(mnemonic), \"mnemonic\" + NFKD(passphrase), 2048 iterations, 64 bytes). Return it wrapped in `Zeroizing`."
+- [x] **2.10** Mnemonic → seed. ✅ *`Mnemonic::to_seed`, `Seed`*
   **Verify:** `cargo test -p zavion-crypto seed_vectors`
 
-- [ ] **2.11** Make the secret un-loggable.
-  **Ask Claude:** "Make `Mnemonic` hold its words in `Zeroizing`, implement `Debug` and `Display` to print `Mnemonic(REDACTED)`, and add a test that asserts the debug output contains none of the words. Do the same audit for `Seed`."
-  **Verify:** `cargo test -p zavion-crypto redact`
-  **Explain:** what goes wrong if `Debug` is derived on key material and the node runs with log aggregation?
+- [x] **2.11** Make the secret un-loggable. ✅ *`Debug`/`Display` hand-written*
+  **Verify:** `cargo test -p zavion-crypto redact` → 2 green.
+  `redaction_survives_being_nested_in_a_derived_debug` is the one that matters:
+  nobody prints the mnemonic directly, they print the struct holding it, and
+  `#[derive(Debug)]` on *that* struct is one line away.
 
-- [ ] **2.12** Generate real entropy.
-  **Ask Claude:** "Implement `Mnemonic::generate(WordCount)` using `OsRng`. Add a comment explaining why `OsRng` and not a seeded or userspace RNG, and what specifically goes wrong with a weak RNG here."
-  **Explain:** name a real wallet that lost funds to a weak RNG. (There are several. Ask Claude.)
+- [x] **2.12** Generate real entropy. ✅ *`Mnemonic::generate(WordCount)`, `OsRng`*
 
-- [ ] **2.13** The passphrase trap, documented in code.
-  **Ask Claude:** "Add a doc comment to `to_seed` explaining that there is no such thing as a wrong passphrase — every passphrase yields a valid but *different* wallet, so a typo shows an empty wallet and never an error. Add a test proving two different passphrases give two different, both-valid seeds."
-  **Explain:** how must the CLI be designed so a user cannot stumble into this? (Answer starts with: confirm the passphrase twice, and show the first derived address before saving.)
+- [x] **2.13** The passphrase trap, documented in code. ✅ *on `to_seed`*
 
-- [ ] **2.14** Session quiz.
-  **Ask Claude:** "Quiz me on BIP-39. 6 questions. Do not give me the answers. Mark me strictly and tell me what I actually misunderstood, not what I got wrong."
-  Log anything below confident into `docs/CONFUSION-LOG.md`.
-
-- [ ] **2.15** Commit and push.
-  **Commit:** `git add -A && git commit -m "M2a: BIP-39 mnemonics, official vectors + 49k mutation sweep green" && git push origin main`
+- [ ] **2.15** Push.
+  **Commit:** done locally — `M2a: BIP-39 mnemonics, official vectors + 49k mutation sweep green`.
+  **Still to run:** `git push origin main` (yours — this also closes step 0.7, which needs a push to verify CI).
 
 ---
 
@@ -316,11 +318,9 @@ not work with Ed25519, and understanding why teaches you elliptic curves.**
 
 - [ ] **3.1** Understand the trap before you build around it.
   **Ask Claude:** "Explain why BIP-32 non-hardened derivation is mathematically impossible with Ed25519. Cover: the linearity property `pubkey(a+b) = pubkey(a) + pubkey(b)` that BIP-32 depends on, what Ed25519 scalar clamping does (`&= 248`, `&= 127`, `|= 64`), and why clamping destroys linearity. Then explain what SLIP-0010 does about it. Use small concrete numbers so I can see the break."
-  **Explain:** in one sentence, why can Zavion never have xpub-style watch-only wallets?
 
 - [ ] **3.2** Understand what we lose, and who feels it.
   **Ask Claude:** "Explain hardened vs non-hardened derivation, then the attack: extended public key + one leaked child private key ⇒ the parent private key ⇒ every sibling. Then tell me who in the real world is inconvenienced by Zavion being hardened-only, and how Solana lives with the identical constraint."
-  **Explain:** record this trade-off in `docs/02-DESIGN-DECISIONS.md` **in your own words**.
 
 - [ ] **3.3** Master key from seed.
   **Ask Claude:** "Create `crates/zavion-crypto/src/slip10.rs`. Implement `ExtendedKey::from_seed` per SLIP-0010 for ed25519: `I = HMAC-SHA512(key = \"ed25519 seed\", data = seed)`, left 32 bytes = key, right 32 = chain code."
@@ -338,7 +338,6 @@ not work with Ed25519, and understanding why teaches you elliptic curves.**
 - [ ] **3.6** The derivation path parser.
   **Ask Claude:** "Create `derivation.rs` with `DerivationPath::from_str` parsing `m/44'/7717'/0'/0'/0'`. Accept both `'` and `h` for hardened. Reject: non-hardened components, missing `m`, empty components (`m//1`), missing prefix (`44'/0'`), out-of-range indices, and trailing slashes. Round-trip `to_string`."
   **Verify:** `cargo test -p zavion-crypto path`
-  **Explain:** `7717` is Zavion's chain id used as the BIP-44 coin type. Why does the coin type belong in the path at all?
 
 - [ ] **3.7** The wallet type.
   **Ask Claude:** "Create `Wallet::{from_mnemonic, account(n), address_at(index), addresses(range)}` in `zavion-crypto`, deriving `m/44'/7717'/account'/0'/index'` and producing `Address` values via the existing `Address::from_pubkey_hash`."
@@ -347,7 +346,6 @@ not work with Ed25519, and understanding why teaches you elliptic curves.**
 - [ ] **3.8** Cross-process determinism — the property that actually matters.
   **Ask Claude:** "Write an integration test that derives 100 addresses, then spawns a **fresh subprocess** that restores from the same phrase and derives the same 100, then diffs them byte for byte."
   **Verify:** `cargo test -p zavion-crypto --test determinism`
-  **Explain:** why is a fresh process the real test, and in-process repetition not? (Same instinct you will need for reorg testing in Phase 18.)
 
 - [ ] **3.9** The CLI: create a wallet.
   **Ask Claude:** "Create `crates/zavion-cli/src/cmd_wallet.rs` with `zavion wallet new --words 24`. Print the phrase **only** behind an explicit `--show-phrase` flag, exactly as `key inspect --show-secret` already works. Default output is the first address and a warning to back the phrase up."
@@ -356,24 +354,13 @@ not work with Ed25519, and understanding why teaches you elliptic curves.**
 - [ ] **3.10** The CLI: restore and list.
   **Ask Claude:** "Add `zavion wallet restore --phrase-file <path> --count 20` and `zavion wallet addresses --file <keystore> --count 20`. **Never** accept a phrase on argv — only from a file or stdin — and add a doc comment explaining that argv lands in shell history and process listings."
   **Verify:** run both.
-  **Explain:** does your shell history now contain a seed phrase? Design so the answer is always no.
 
 - [ ] **3.11** Wire the wallet into the keystore.
   **Ask Claude:** "Make `wallet new` store the **entropy** (not the seed) inside the existing Argon2id + ChaCha20-Poly1305 keystore, with the derivation path and word count bound into the AEAD associated data."
-  **Explain:** why store the entropy and not the seed? (You can go entropy → seed, never back.)
 
 - [ ] **3.12** 🏆 The challenge: `zavion wallet audit`.
   **Ask Claude:** "Implement `zavion wallet audit --phrase-file p.txt`: derive the first 100 addresses, re-derive them in a fresh subprocess and diff, then corrupt one word and show the checksum catching it. Print a clean pass/fail report."
   **Verify:** `cargo run -p zavion-cli -- wallet audit --phrase-file p.txt` → all three checks pass.
-
-- [ ] **3.13** The M2 quiz — the gate to Phase 4.
-  Answer in writing, without the code:
-  1. Why exactly 2048 words, and why 24 rather than 20?
-  2. Explain clamping and why it breaks BIP-32 non-hardened derivation.
-  3. What can an attacker do with an xpub plus one child private key?
-  4. What does Zavion lose by being hardened-only, and who feels that loss?
-  5. A user restores and sees zero balance. List *every* possible cause.
-  **Ask Claude:** "Mark these strictly. Do not be encouraging. Tell me which answers show I have memorised words rather than understood the mechanism."
 
 - [ ] **3.14** Update the state of the project.
   **Ask Claude:** "Update `README.md` and `docs/LEARNING-LOG.md`: M2 complete, new test count from a real `cargo test --workspace` run, and the wallet commands added to the quick start."
@@ -390,13 +377,9 @@ not work with Ed25519, and understanding why teaches you elliptic curves.**
 use**. That is not wasted work: you cannot defend a trade-off you have not
 implemented, and the L2 milestone uses UTXO-style commitments anyway.
 
-- [ ] **4.1** Understand both models before writing either.
-  **Ask Claude:** "Explain UTXO vs the account model to someone who knows how Bitcoin transactions work at a hand-wave level. For each: what 'state' literally is in memory, how a transfer changes it, how you compute a balance, and how each one handles replay. Then quiz me strictly."
-
 - [ ] **4.2** Create the crate.
   **Ask Claude:** "Create `crates/zavion-utxo-lab` in the workspace, depending only on `zavion-primitives` and `zavion-codec`. `#![forbid(unsafe_code)]`. Add it to the workspace members."
   **Verify:** `cargo build --workspace`
-  **Explain:** why does this crate depend on *nothing else*, and what would break if it could see `zavion-crypto`?
 
 - [ ] **4.3** `OutPoint` — the pointer to a coin.
   **Ask Claude:** "Implement `OutPoint { txid: Hash256, index: u32 }` with `Encode`/`Decode`, `Ord`, and a compact `Display`. Add tests for canonical round-trip and ordering."
@@ -404,11 +387,9 @@ implemented, and the L2 milestone uses UTXO-style commitments anyway.
 
 - [ ] **4.4** `TxOut` — the coin itself.
   **Ask Claude:** "Implement `TxOut { value: Amount, script_pubkey: Vec<u8> }` with a hard cap on script length from the codec limits, `Encode`/`Decode`, and a test that an over-long script is rejected at decode time rather than after allocation."
-  **Explain:** which bug class is that last test defending against, and where have you already defended it once?
 
 - [ ] **4.5** The UTXO set.
   **Ask Claude:** "Implement `UtxoSet` over a `BTreeMap<OutPoint, TxOut>` with `add`, `spend`, `get`, `len`, and `total_value`. Use `BTreeMap` not `HashMap` and document why in one line."
-  **Explain:** why `BTreeMap`? (Deterministic iteration order. In a blockchain, `HashMap` iteration order is a consensus bug waiting to happen — and it is the exact thing you will have to eliminate again for the simulator in Phase 17.)
 
 - [ ] **4.6** Atomic application.
   **Ask Claude:** "Implement `UtxoSet::apply(tx)` that spends all inputs and adds all outputs **as one unit** — if any input is missing or already spent, the whole thing fails and the set is untouched. Test the partial-failure case explicitly."
@@ -416,7 +397,6 @@ implemented, and the L2 milestone uses UTXO-style commitments anyway.
 
 - [ ] **4.7** Rollback.
   **Ask Claude:** "Implement `UtxoSet::rollback(undo)` restoring the exact prior set, with an `UndoData` type recording spent outputs and created outpoints. Test that apply-then-rollback gives a byte-identical set."
-  **Explain:** why does this exist now, three phases before there is any such thing as a reorg?
 
 - [ ] **4.8** Double-spend rejection.
   **Ask Claude:** "Write adversarial tests: spending the same outpoint twice in one tx, spending it in two txs, spending a non-existent outpoint, spending one already spent in this batch. All rejected."
@@ -429,13 +409,9 @@ implemented, and the L2 milestone uses UTXO-style commitments anyway.
 
 - [ ] **4.10** Dust.
   **Ask Claude:** "Add a `dust_threshold` calculation: the value below which an output costs more to spend than it is worth, given a fee rate. Test the boundary exactly."
-  **Explain:** what happens to a chain with no dust rule, over years?
 
 - [ ] **4.11** Build a realistic wallet fixture.
   **Ask Claude:** "Add a test helper that generates a realistic wallet of 200 UTXOs with a log-normal value distribution — lots of small, a few large — seeded for reproducibility. Phase 5's measurements depend on this being realistic."
-
-- [ ] **4.12** Session quiz.
-  **Ask Claude:** "Quiz me on the UTXO model. 6 questions, strict marking, no answers up front. Include at least one question I will probably get wrong."
 
 - [ ] **4.13** Commit and push.
   **Commit:** `git add -A && git commit -m "M3a: UTXO lab — set, atomic apply, rollback, conservation property" && git push origin main`
@@ -478,18 +454,11 @@ decision with evidence rather than vibes.
   Then write the prose yourself. This document is a portfolio piece and an interview answer.
 
 - [ ] **5.8** Make the account decision, formally.
-  **Explain:** you have now implemented UTXO. Write into `docs/02-DESIGN-DECISIONS.md`, in your own words: why Zavion uses accounts, what it costs (parallel validation, privacy hygiene, replay-by-construction), and what would make you revisit it.
-  That last line is the one people skip and the one that matters most — it turns a decision into something reviewable rather than permanent by inertia.
-
-- [ ] **5.9** Answer interview question #3.
-  Out loud, no notes: *"Why did you choose accounts over UTXO?"* You have earned this answer now. Most people who claim it have not.
+  **Ask Claude:** "Record in `docs/02-DESIGN-DECISIONS.md` that Zavion uses accounts, what it costs (parallel validation, privacy hygiene, replay-by-construction), and — the part people skip — what measurement would make us revisit it. Use my benchmark numbers from 5.6, not generic claims."
 
 - [ ] **5.10** Read the real thing.
   Open `bitcoin/bitcoin` → `src/wallet/coinselection.cpp` and read branch-and-bound in production. You just wrote it; now see how it looks after fifteen years of adversarial reality.
   Log anything surprising into `docs/CONFUSION-LOG.md`.
-
-- [ ] **5.11** Session quiz.
-  **Ask Claude:** "Quiz me on coin selection and ledger models. 8 questions, strict. Include the trade-off questions, not just the mechanical ones."
 
 - [ ] **5.12** Commit and push.
   **Commit:** `git add -A && git commit -m "M3b: branch-and-bound coin selection + measured comparison; accounts chosen" && git push origin main`
@@ -507,7 +476,6 @@ build from here hashes it, signs it, or validates it.
 
 - [ ] **6.1** Understand sighash vs txid.
   **Ask Claude:** "Explain why a transaction's signature cannot cover the transaction id. Show me the circularity concretely. Then show me the opposite mistake — a txid that does not cover the signature — and walk me through the malleability attack it enables, step by step, with a wallet losing money at the end."
-  **Explain:** draw both hashes and what each covers, from memory.
 
 - [ ] **6.2** Create the types crate.
   **Ask Claude:** "Create `crates/zavion-types` depending on `zavion-primitives`, `zavion-codec` and `zavion-crypto`. Add to workspace members. `#![forbid(unsafe_code)]`."
@@ -515,7 +483,6 @@ build from here hashes it, signs it, or validates it.
 
 - [ ] **6.3** The transaction struct.
   **Ask Claude:** "Implement `Transaction { chain_id: u64, nonce: u64, max_fee: Amount, tip: Amount, gas_limit: u64, to: Option<Address>, value: Amount, data: Vec<u8>, valid_until: u64 }` in `transaction.rs`, with canonical `Encode`/`Decode`. `data` gets a hard length cap from the codec limits."
-  **Explain:** what does `to: None` mean, and which milestone makes it useful?
 
 - [ ] **6.4** The sighash — its own file, because it is that important.
   **Ask Claude:** "Create `sighash.rs`. Implement `Transaction::sighash()` = `tagged(Zavion/SigHash/v1, encode(all fields except the signature))`. Document field-by-field what is covered and why each one must be."
@@ -532,7 +499,6 @@ build from here hashes it, signs it, or validates it.
 
 - [ ] **6.7** Replay protection, all three layers.
   **Ask Claude:** "Add validation: `chain_id` must match the network, `valid_until` must be ≥ current height, and document where the nonce check happens (state, not here). For each of the three, add a test that removing it enables a concrete attack, and name the attack in the test name."
-  **Explain:** what happened to Ethereum after the DAO fork, and which EIP fixed it?
 
 - [ ] **6.8** Canonical encoding, enforced.
   **Ask Claude:** "Add a test asserting that any transaction that decodes successfully re-encodes to **byte-identical** input. Then add adversarial cases: trailing bytes, non-minimal varints in `nonce`, an over-long `data` field, and a truncated signature."
@@ -543,7 +509,6 @@ build from here hashes it, signs it, or validates it.
 
 - [ ] **6.10** The receipt.
   **Ask Claude:** "Implement `Receipt { txid, success: bool, gas_used: u64, logs: Vec<Log>, output: Vec<u8> }` in `receipt.rs` with canonical encoding, and a `receipts_root` helper using the existing RFC 6962 merkle tree."
-  **Explain:** why does the *outcome* of a transaction need to be committed to in the block header?
 
 - [ ] **6.11** Wire it to the CLI.
   **Ask Claude:** "Add `zavion tx build`, `zavion tx sign` and `zavion tx decode` so I can construct, sign and inspect a transaction by hand from the command line. `tx decode` prints every field plus both hashes."
@@ -555,9 +520,6 @@ build from here hashes it, signs it, or validates it.
 - [ ] **6.13** Break it on purpose.
   **Ask Claude:** "Temporarily make `txid()` exclude the signature. Show me which tests go red and then show me, concretely, how an attacker uses that to make my wallet think a payment failed."
   **Verify:** red, then `git checkout .`
-
-- [ ] **6.14** Session quiz.
-  **Ask Claude:** "Quiz me on transactions, sighash vs txid, and replay protection. 8 questions, strict marking."
 
 - [ ] **6.15** Commit and push.
   **Commit:** `git add -A && git commit -m "M4a: Transaction, sighash, txid, replay protection (3 layers)" && git push origin main`
@@ -571,12 +533,10 @@ tests cannot — because it does not share your assumptions.
 
 - [ ] **7.1** Understand why first-price auctions are bad.
   **Ask Claude:** "Explain why a first-price fee auction makes users overpay and guess, and how EIP-1559's base fee + tip fixes it. Then explain why the base fee is **burned** rather than paid to the miner — what attack does burning prevent?"
-  **Explain:** answer that last question out loud. It is a great interview answer.
 
 - [ ] **7.2** The base fee algorithm.
   **Ask Claude:** "Create `fee.rs`. Implement the base fee update: target 50% block fullness, max ±12.5% change per block, all in integer arithmetic with no floats and no overflow. Document the exact formula."
   **Verify:** `cargo test -p zavion-types base_fee`
-  **Explain:** why can there be no floating point anywhere in this function?
 
 - [ ] **7.3** Convergence test.
   **Ask Claude:** "Test that with 100% full blocks the base fee rises geometrically and converges to a level that empties the queue, and with empty blocks it decays to the floor. Assert the exact per-block ratio, not a rough trend."
@@ -586,7 +546,6 @@ tests cannot — because it does not share your assumptions.
 
 - [ ] **7.5** Fee on canonical size.
   **Ask Claude:** "Make intrinsic gas depend on the **canonical encoded size** via `encoded_len()`, never a decoded or in-memory size. Add a test that a transaction's fee is identical before and after an encode/decode round trip."
-  **Explain:** why would computing fees on a decoded size be exploitable?
 
 - [ ] **7.6** Overflow, everywhere.
   **Ask Claude:** "Property test: `max_fee * gas_limit + value` never overflows or silently wraps, across adversarial values near `u64::MAX` and near the 10^16 zep supply cap. It must return an error, not panic and not wrap."
@@ -626,7 +585,6 @@ Genesis is the network's identity.
 
 - [ ] **8.1** Understand the split.
   **Ask Claude:** "Explain why a block is split into a fixed-size header and a variable body. Cover: what the header commits to, why a phone can sync 100 bytes per block instead of 4 MB, and what a light client can and cannot verify. Then explain why Zavion puts `state_root` in the header when Bitcoin does not, and what that buys."
-  **Explain:** what can an Ethereum light client prove that a Bitcoin light client cannot?
 
 - [ ] **8.2** The header.
   **Ask Claude:** "Implement `BlockHeader { version: u32, prev_hash, merkle_root, state_root, receipts_root, timestamp: u64, height: u64, bits: CompactTarget, nonce: u64 }` in `zavion-types/src/header.rs`, with canonical encoding and `hash()` = `tagged(Zavion/BlockHeader/v1, encode(header))`."
@@ -634,26 +592,22 @@ Genesis is the network's identity.
 
 - [ ] **8.3** Prove the header is fixed-size.
   **Ask Claude:** "Add a test asserting `encoded_len()` is a compile-time constant, identical for every possible header value — including `height` 0 and `u64::MAX`. If any field uses a varint, that test must fail."
-  **Explain:** what breaks — simultaneously — if the header is variable-size? (Mining and light clients. Both.)
 
 - [ ] **8.4** The block.
   **Ask Claude:** "Implement `Block { header, transactions: Vec<SignedTransaction> }` with a hard cap on transaction count and total encoded size, and a `merkle_root()` computed over txids using the existing RFC 6962 tree."
 
 - [ ] **8.5** Root/order consistency.
   **Ask Claude:** "Add a test that `block.header.merkle_root` matches a root recomputed over `block.transactions` **in stored order**, and a test that swapping any two transactions invalidates the block."
-  **Explain:** why is transaction *order* part of consensus and not an implementation detail?
 
 - [ ] **8.6** Genesis, hardcoded.
   **Ask Claude:** "Create `genesis.rs` with a deterministic genesis per network, committing to the initial allocation. Hardcode the expected genesis **hash bytes** as a constant per network, and add a test that the constructor reproduces those exact bytes."
   **Verify:** `cargo test -p zavion-types genesis`
-  **Explain:** why hardcode the bytes *and* the code that generates them, rather than trusting the code?
 
 - [ ] **8.7** Genesis as network identity.
   **Ask Claude:** "Add a test that mainnet, testnet and devnet genesis hashes are all different, and a doc comment explaining that nodes with different genesis hashes must refuse to peer — the cheapest possible partition check, costing one comparison."
 
 - [ ] **8.8** Decide the genesis allocation. **Protocol decision.**
   **Ask Claude:** "Give me the options for Zavion's genesis allocation — pure fair launch, premine, or hybrid — with the technical *and* reputational consequences of each. Do not choose for me."
-  **Explain:** record your choice and reasoning in `docs/02-DESIGN-DECISIONS.md` in your own words.
 
 - [ ] **8.9** The chain type.
   **Ask Claude:** "Create `crates/zavion-consensus` with `chain.rs`: an in-memory chain that holds headers by hash, tracks a tip, and can extend by one block with parent-linkage validation only. No PoW yet."
@@ -669,9 +623,6 @@ Genesis is the network's identity.
 - [ ] **8.12** Timestamp sanity, stubbed.
   **Ask Claude:** "Add timestamp validation stubs — median-of-last-11 and network-time + 2 hours — that currently only check monotonicity, with a `// M6: full rules in phase 11` comment. Add the tests now, marked `#[ignore]`."
   Writing the test before the feature means you cannot forget the feature.
-
-- [ ] **8.13** Session quiz.
-  **Ask Claude:** "Quiz me on headers, blocks and genesis. 7 questions, strict. Include one about what a light client can prove."
 
 - [ ] **8.14** Commit and push.
   **Commit:** `git add -A && git commit -m "M5a: header, block, genesis (hash pinned), 1000-block chain validates" && git push origin main`
@@ -691,11 +642,9 @@ stops being a field name and starts being a commitment.
 
 - [ ] **9.3** The account.
   **Ask Claude:** "Implement `Account { nonce: u64, balance: Amount, code_hash: Hash256, storage_root: Hash256 }` with canonical encoding. `code_hash` and `storage_root` are for Phase 22 — document that and give them well-defined empty values now."
-  **Explain:** why include fields you will not use for another 13 phases?
 
 - [ ] **9.4** The state traits.
   **Ask Claude:** "Define `StateReader { account, balance, nonce, storage }` and `StateWriter: StateReader { apply(tx) -> Receipt, commit() -> Hash256, revert(undo) }`. Write the traits and a fake in-memory implementation for tests **before** any real implementation."
-  **Explain:** why write the trait and a fake first? (Because you cannot test consensus deterministically if it is welded to a real disk and a real network — and Phase 17 depends entirely on this.)
 
 - [ ] **9.5** Transaction application.
   **Ask Claude:** "Implement `apply`: check nonce equals the account nonce exactly, check `balance >= value + gas_limit * max_fee`, deduct, credit the recipient, increment the nonce, burn the base fee, pay the tip to the producer, and return a `Receipt`. Every arithmetic operation checked."
@@ -708,7 +657,6 @@ stops being a field name and starts being a commitment.
 
 - [ ] **9.7** The state trie.
   **Ask Claude:** "Implement an incremental Merkle Patricia Trie over `Address -> Account`, with `commit()` returning the root and only rehashing paths that changed. Test that inserting the same accounts in different orders yields the identical root."
-  **Explain:** why must the root be independent of insertion order?
 
 - [ ] **9.8** Undo data.
   **Ask Claude:** "Implement `UndoLog` capturing the prior value of every account touched. Property test: apply a block, then revert, and the state root is byte-identical to before."
@@ -720,7 +668,6 @@ stops being a field name and starts being a commitment.
 
 - [ ] **9.10** Wire state into the chain.
   **Ask Claude:** "Make `Chain::extend` execute the block's transactions against state, compute the `state_root` and `receipts_root`, and reject the block if either does not match the header."
-  **Explain:** why must a node compute the roots itself rather than trusting the header?
 
 - [ ] **9.11** 🏆 The challenge, part 1.
   **Ask Claude:** "Implement `zavion chain simulate --blocks 1000` producing a valid in-memory chain with real transactions between generated accounts, seeded and reproducible."
@@ -729,9 +676,6 @@ stops being a field name and starts being a commitment.
 - [ ] **9.12** 🏆 The challenge, part 2.
   **Ask Claude:** "Implement `zavion chain verify` that re-validates **every rule from genesis** — parent links, merkle roots, state roots, receipts roots, nonces, balances, supply — and reports the first failure with the height and the exact rule."
   **Verify:** simulate 1000 blocks, verify them, then corrupt one byte of one block and watch verify catch it at the right height.
-
-- [ ] **9.13** Session quiz.
-  **Ask Claude:** "Quiz me on account state, state roots and conservation. 8 questions, strict. Ask me at least one question I cannot answer from memory yet."
 
 - [ ] **9.14** Commit and push.
   **Commit:** `git add -A && git commit -m "M5b: account state, MPT state root, undo log, chain simulate + verify" && git push origin main`
@@ -748,7 +692,6 @@ program and starts being a *chain*.
 
 - [ ] **10.1** Understand mining as a Poisson process.
   **Ask Claude:** "Explain why block times are exponentially distributed, given that each hash is an independent Bernoulli trial. With a 15-second target, tell me what fraction of blocks arrive more than 15 seconds apart, more than 30, and more than 120. Then tell me why a beginner who 'fixes' a 90-second gap has just introduced an oscillation."
-  **Explain:** ~37% of blocks arrive later than target. Why is that the *normal* case and not a bug?
 
 - [ ] **10.2** The PoW check.
   **Ask Claude:** "Create `crates/zavion-consensus/src/pow.rs`. Implement `check_pow(header) -> bool` = `U256(sha256d(header)) <= bits.to_target()`, using the existing `CompactTarget::is_met_by`. Test against known nBits values."
@@ -756,16 +699,13 @@ program and starts being a *chain*.
 
 - [ ] **10.3** Work, not length.
   **Ask Claude:** "Create `work.rs`. Implement `work(bits) = 2^256 / (target + 1)` using the `(~t)/(t+1) + 1` identity already in `zavion-primitives`, and `chain_work` as the running sum from genesis. Test against known Bitcoin chain-work values at specific heights."
-  **Explain:** why is "longest chain" a misnomer, and what is the rule actually called? Say it correctly — it signals you read the code and not the blog posts.
 
 - [ ] **10.4** ✋ **Write this one yourself.** The mining loop.
   **Ask Claude:** "Explain the mining loop: serialize the header once, then patch **only the nonce bytes in place** for each attempt instead of re-serializing. Tell me where the nonce sits in the byte layout. Give me the signature and tests — **do not write the loop.** I am writing it."
   **Verify:** your loop finds a block on an easy devnet target.
-  **Explain:** why is re-serializing per attempt a 10–100× performance difference?
 
 - [ ] **10.5** The miner.
   **Ask Claude:** "Create `crates/zavion-node` with `miner.rs`: assemble a candidate block from a transaction source, set the coinbase to the block reward chosen in step 0.11, mine, and return the sealed block. Make it cancellable so a new tip aborts the current attempt."
-  **Explain:** why must a miner abandon its current attempt the instant a valid new block arrives?
 
 - [ ] **10.6** The coinbase.
   **Ask Claude:** "Implement the coinbase transaction: the only transaction that creates value. Add tests that a block whose coinbase exceeds `reward + collected_tips` is rejected, and that the subsidy follows the emission schedule from step 0.11 exactly at every halving/decay boundary."
@@ -779,7 +719,6 @@ program and starts being a *chain*.
 - [ ] **10.8** Prove the distribution.
   **Ask Claude:** "Mine 1000 devnet blocks, record inter-block times, and emit a CSV plus an ASCII histogram. Add a statistical test (Kolmogorov–Smirnov or chi-squared) asserting the times fit an exponential distribution."
   **Verify:** `cargo run -p zavion-cli --release -- chain mine-bench --blocks 1000`
-  **Explain:** if your histogram is *not* exponential, what did you get wrong?
 
 - [ ] **10.9** Reject bad PoW.
   **Ask Claude:** "Adversarial tests: a block whose hash exceeds target is rejected; a block with a valid hash but a mutated body is rejected; a block claiming easier `bits` than the retarget rules allow is rejected."
@@ -790,14 +729,10 @@ program and starts being a *chain*.
 
 - [ ] **10.11** Mining in parallel.
   **Ask Claude:** "Parallelise the miner across N threads with disjoint nonce ranges and a shared cancellation flag. Add a test that two threads never test the same nonce, and measure the speedup."
-  **Explain:** why is nonce-space partitioning safe here when most parallelism in consensus code is dangerous?
 
 - [ ] **10.12** Break it on purpose.
   **Ask Claude:** "Temporarily change `chain_work` to sum block *counts* rather than work. Then construct a chain with many easy blocks and show me it beating a chain with fewer hard blocks. That is the classic bug — show me the exact attack it enables."
   **Verify:** red, then `git checkout .`
-
-- [ ] **10.13** Session quiz.
-  **Ask Claude:** "Quiz me on proof of work, Poisson processes and cumulative work. 8 questions, strict marking."
 
 - [ ] **10.14** Commit and push.
   **Commit:** `git add -A && git commit -m "M6a: proof of work, mining loop, coinbase, 1000 blocks mined ⛏️" && git push origin main`
@@ -828,7 +763,6 @@ consensus forever — Bitcoin's famous retarget off-by-one can never be fixed.
 
 - [ ] **11.5** The median-time rule.
   **Ask Claude:** "Create `timestamp.rs`. Implement: a block's timestamp must exceed the **median of the last 11** block timestamps, and must not exceed network-adjusted time + 2 hours. Test that a single lying miner cannot move the median, and that they would need to control the majority of the last 11."
-  **Explain:** why median-of-11 rather than "greater than the parent"?
 
 - [ ] **11.6** The time-warp attack.
   **Ask Claude:** "Write a test that simulates a time-warp attack — manipulating timestamps across a retarget boundary to drive difficulty down — and asserts my rules defeat it. Explain in the test comment exactly which rule stops it."
@@ -852,7 +786,6 @@ consensus forever — Bitcoin's famous retarget off-by-one can never be fixed.
 
 - [ ] **11.11** Decide the finality and reorg limits. **Protocol decisions.**
   **Ask Claude:** "Help me decide two numbers with explicit trade-offs, do not choose for me: (a) the finality depth below which undo logs are pruned, and (b) the maximum reorg depth we refuse to attempt and alert on instead."
-  **Explain:** record both, with reasoning, in `docs/02-DESIGN-DECISIONS.md`.
 
 - [ ] **11.12** Interview question #5.
   Out loud: *"Show me the most dangerous line of code in your repo and tell me why."*
@@ -860,10 +793,6 @@ consensus forever — Bitcoin's famous retarget off-by-one can never be fixed.
 
 - [ ] **11.13** Read `src/pow.cpp`.
   Open `bitcoin/bitcoin` → `src/pow.cpp`. It is about 80 lines and secures roughly a trillion dollars. You just wrote the same thing. Read every line and note the differences in `docs/CONFUSION-LOG.md`.
-
-- [ ] **11.14** The M6 quiz — the gate.
-  **Ask Claude:** "Quiz me on proof of work, difficulty adjustment, timestamps and fork choice. 12 questions, strict marking, no answers first. This is a milestone gate — tell me plainly if I am not ready to continue."
-  **Score 8+/12 to continue.**
 
 - [ ] **11.15** Update everything and push. 🎉
   **Ask Claude:** "Update `README.md` and `docs/LEARNING-LOG.md`: M6 complete, real test count from an actual run, the difficulty graph embedded, and the mining commands in the quick start."
@@ -884,7 +813,6 @@ ordering rule in step 12.7 is the single most unforgiving rule in the project.
 
 - [ ] **12.1** Understand why redb, and why not the others.
   **Ask Claude:** "Compare redb, RocksDB, LMDB and sled for a blockchain's access pattern — batched atomic writes of one block at a time, plus heavy concurrent reads from RPC and sync. Explain MVCC snapshot reads and why they matter here. Then explain why LSM's advantage is not our workload, and why pure Rust matters specifically on my Windows GNU toolchain."
-  **Explain:** what would adding RocksDB cost you *on this machine*, concretely?
 
 - [ ] **12.2** Create the storage crate.
   **Ask Claude:** "Create `crates/zavion-storage` depending on primitives, codec, types, state and `redb`. Add to workspace. Watch for GNU-toolchain linker issues and tell me immediately if any appear."
@@ -896,7 +824,6 @@ ordering rule in step 12.7 is the single most unforgiving rule in the project.
 
 - [ ] **12.4** Schema versioning.
   **Ask Claude:** "Write the schema version into `meta` at creation. On open, if the version does not match, **refuse to open with a clear error** — never migrate silently and never open anyway."
-  **Explain:** what happens to a node that opens a database written by an incompatible version and just carries on?
 
 - [ ] **12.5** Implement the `BlockStore` trait.
   **Ask Claude:** "Implement the `BlockStore` trait — `put_block`, `block`, `header`, `canonical_hash`, `tip`, `apply_block_atomic` — over redb. Keep the trait in `zavion-storage` and make the in-memory fake from Phase 9 implement it too."
@@ -907,14 +834,12 @@ ordering rule in step 12.7 is the single most unforgiving rule in the project.
 - [ ] **12.7** ⚠️ The tip is the commit point.
   **Ask Claude:** "Implement `apply_block_atomic` as **one** redb write transaction, in this order: block bytes, header, accounts, tx index entries, undo log, and the chain tip **last, always**. Add a comment marking the tip write as the commit point. Then add a test that asserts the tip is never ahead of the data it points to."
   **Verify:** `cargo test -p zavion-storage tip_ordering`
-  **Explain:** this is the one unforgivable ordering bug in database work. Why is a write-ahead log the same discipline?
 
 - [ ] **12.8** Undo log persistence.
   **Ask Claude:** "Persist the `UndoLog` per block hash. Test that loading an undo log and applying it restores the exact prior state root, across a process restart."
 
 - [ ] **12.9** Prune the undo history.
   **Ask Claude:** "Implement pruning of undo logs below the finality depth chosen in step 11.11, and test that pruning never removes anything a legal reorg could need."
-  **Explain:** what happens to a node with unbounded undo history, after a year?
 
 - [ ] **12.10** Concurrent reads during a write.
   **Ask Claude:** "Write a test that spawns a reader thread doing repeated `tip` + `block` reads while a writer applies 100 blocks, asserting the reader **never** observes a partial state — the tip it reads always has all its data present."
@@ -929,9 +854,6 @@ ordering rule in step 12.7 is the single most unforgiving rule in the project.
   **Ask Claude:** "Add criterion benchmarks for block write, block read by hash, account read, and canonical-hash-by-height. Record the baseline numbers in `docs/LEARNING-LOG.md`."
   You cannot detect a performance regression you never measured.
 
-- [ ] **12.13** Session quiz.
-  **Ask Claude:** "Quiz me on storage: atomicity, the commit point, MVCC, schema versioning, and undo logs. 8 questions, strict."
-
 - [ ] **12.14** Commit and push.
   **Commit:** `git add -A && git commit -m "M7a: redb storage, atomic block application, tip written last" && git push origin main`
 
@@ -944,14 +866,12 @@ most distinguish you from every other "I built a blockchain" candidate.
 
 - [ ] **13.1** Understand what you are testing for.
   **Ask Claude:** "Explain crash consistency for a blockchain node. What are the failure modes if the process is killed mid-write, mid-fsync, or between two table writes? What exactly must be true after **every** possible kill point?"
-  **Explain:** state the invariant in one sentence before you write any code.
 
 - [ ] **13.2** The subprocess harness.
   **Ask Claude:** "Build a test harness that spawns the node in a subprocess with a fixed datadir, feeds it N blocks, and can kill it at an arbitrary point. On Windows use `TerminateProcess` semantics via `Child::kill` — document that it is a hard kill with no cleanup, which is the point."
 
 - [ ] **13.3** Randomised kill points.
   **Ask Claude:** "Make the kill point randomised but **seeded**: kill after a random number of milliseconds within the block-application window, so the seed reproduces the exact scenario."
-  **Explain:** why must the kill point be seeded rather than merely random?
 
 - [ ] **13.4** The consistency assertions.
   **Ask Claude:** "After each restart assert: (1) the database opens without error, (2) the tip is a valid block hash present in the block table, (3) the state root at the tip recomputes correctly, (4) no partial block exists, (5) the height index is contiguous from genesis to tip."
@@ -975,7 +895,6 @@ most distinguish you from every other "I built a blockchain" candidate.
 
 - [ ] **13.9** Recovery reporting.
   **Ask Claude:** "On startup, if the last shutdown was unclean, log at WARN with the tip height, the hash, and how many blocks were lost relative to the highest block present but not committed."
-  **Explain:** why is a *lost* block on restart correct behaviour and not data loss?
 
 - [ ] **13.10** Write it up — this is portfolio material.
   **Ask Claude:** "Create `docs/07-crash-consistency.md` with section headings and the results table only: the harness design, the invariants, the seeds that failed, and the bugs found. Leave the prose for me."
@@ -983,10 +902,6 @@ most distinguish you from every other "I built a blockchain" candidate.
 
 - [ ] **13.11** Read redb.
   Open `cberner/redb` and read the B-tree and MVCC implementation. It is genuinely readable, and you now know exactly what you are looking for. Also *Designing Data-Intensive Applications* chapter 3.
-
-- [ ] **13.12** The M7 quiz — the gate.
-  **Ask Claude:** "Quiz me on storage and crash consistency. 10 questions, strict, no answers first. This is a milestone gate."
-  **Score 8+ to continue.**
 
 - [ ] **13.13** Commit and push.
   **Commit:** `git add -A && git commit -m "M7b: crash consistency — 500 SIGKILL iterations, always valid tip ⭐" && git push origin main`
@@ -1002,7 +917,6 @@ one *is* the check.
 
 - [ ] **14.1** Understand the structure before building it.
   **Ask Claude:** "Explain the mempool as per-account nonce-ordered queues plus a global priority index by effective fee rate. Explain pending vs queued, why a nonce gap makes everything after it unincludable, and why the queued set must be capped hard. Draw it."
-  **Explain:** Alice has nonce 5 on chain and submits 6, 7, 9, 10. Which are pending, which are queued, and why?
 
 - [ ] **14.2** Create the crate.
   **Ask Claude:** "Create `crates/zavion-mempool` depending on primitives, codec, crypto, types and state. Add to workspace."
@@ -1012,7 +926,6 @@ one *is* the check.
 
 - [ ] **14.4** Admission policy.
   **Ask Claude:** "Implement `add`: decode canonically, verify the signature with `verify_strict`, check `chain_id`, check `valid_until`, check the nonce is not below the account's current nonce, check the balance covers `value + gas_limit * max_fee`, and check `max_fee >= base_fee`. Reject with a **specific** typed reason for each."
-  **Explain:** why check the cheap things before the expensive signature verification?
 
 - [ ] **14.5** Per-account queues.
   **Ask Claude:** "Implement per-account nonce-ordered queues with a hard cap on queued transactions per account and a hard global cap. Test that exceeding either cap evicts by the documented policy and never grows unbounded."
@@ -1027,15 +940,12 @@ one *is* the check.
 
 - [ ] **14.8** Replace-by-fee.
   **Ask Claude:** "Implement RBF requiring a minimum fee bump of 12.5%. Test that a smaller bump is rejected, and explain in the test comment how an attacker spams the network for free if there is no minimum bump."
-  **Explain:** why does the bump have to be a *percentage* rather than a flat amount?
 
 - [ ] **14.9** Eviction under pressure.
   **Ask Claude:** "Implement eviction by **fee rate**, never by arrival time. Test that under memory pressure the surviving set is the highest-fee set, and that a newly arrived high-fee transaction can evict a low-fee one."
-  **Explain:** what attack does arrival-time eviction enable?
 
 - [ ] **14.10** Incremental revalidation on a new block.
   **Ask Claude:** "On a new block: remove included transactions, promote queued to pending where nonce gaps closed, and re-check affordability against the **new base fee** — incrementally, never by revalidating the whole pool."
-  **Explain:** why can a transaction that was valid at block N be invalid at N+1 even though nothing about it changed?
 
 - [ ] **14.11** 🏆 The challenge: the spam test.
   **Ask Claude:** "Spam the mempool with 100,000 transactions from 1000 accounts including nonce gaps, replacements, underpriced transactions and duplicates. Assert: memory stays under a hard bound, `best()` is still fee-optimal, and the operation completes in reasonable time. Report peak memory."
@@ -1046,13 +956,9 @@ one *is* the check.
 
 - [ ] **14.13** Understand MEV.
   **Ask Claude:** "Explain MEV: what it is, how mempool ordering creates it, what sandwiching and frontrunning look like concretely, and what Flashbots changed. Then explain Solana's choice to have **no mempool at all** and what it trades away."
-  **Explain:** be able to argue both sides. This comes up in interviews constantly.
 
 - [ ] **14.14** Read the best one.
   Open `paradigmxyz/reth` → `crates/transaction-pool`. It is the best-documented mempool in the industry by a wide margin. Note the differences from yours.
-
-- [ ] **14.15** Session quiz.
-  **Ask Claude:** "Quiz me on the mempool: admission, pending vs queued, RBF, eviction, MEV. 10 questions, strict."
 
 - [ ] **14.16** Commit and push.
   **Commit:** `git add -A && git commit -m "M8: mempool — bounded under 100k tx spam, provably fee-optimal selection" && git push origin main`
@@ -1081,7 +987,6 @@ one *is* the check.
 
 - [ ] **15.3** Message framing.
   **Ask Claude:** "Implement the wire frame: `magic(4) | length(4) | checksum(4) | payload`. The length must be checked against `MAX_MESSAGE_SIZE` **before** allocating anything — the same allocation-bomb defence as `zavion-codec::Reader::checked_len`."
-  **Explain:** you have now defended this bug class twice, at two layers. Why does it reappear?
 
 - [ ] **15.4** Adversarial framing tests.
   **Ask Claude:** "Adversarial tests: length claiming 4 GB, length of 0, wrong magic, wrong checksum, a frame split across 50 TCP reads, two frames in one read, and a frame that arrives one byte per second."
@@ -1096,7 +1001,6 @@ one *is* the check.
 
 - [ ] **15.7** Understand Noise XX.
   **Ask Claude:** "Explain the Noise XX handshake message by message: `-> e`, `<- e, ee, s, es`, `-> s, se`. What does each token do, what does the handshake prove at the end, and — importantly — what does it **not** prove?"
-  **Explain:** answer that last part carefully. It is the difference between authentication and authorisation.
 
 - [ ] **15.8** Implement the handshake.
   **Ask Claude:** "Implement the Noise XX handshake with `snow`, using the node's static Ed25519-derived key as its identity. The peer's static public key **is** its node id."
@@ -1104,14 +1008,12 @@ one *is* the check.
 
 - [ ] **15.9** Handshake adversarial tests.
   **Ask Claude:** "Tests: a peer that sends garbage during the handshake is dropped; a peer that stalls mid-handshake times out; a peer claiming a different genesis hash is rejected **before** the handshake completes; a replayed handshake fails."
-  **Explain:** why check the genesis hash first? (One comparison, and it is the cheapest possible network-partition check.)
 
 - [ ] **15.10** Version negotiation.
   **Ask Claude:** "Implement protocol version negotiation in the `Version` message with a minimum supported version, and a test that an old peer is rejected cleanly with a reason rather than by mysterious failure later."
 
 - [ ] **15.11** The connection actor.
   **Ask Claude:** "Implement a per-peer `tokio` task owning the socket, with a **bounded** outbound channel. When the channel is full, disconnect the peer rather than buffering. Test that a slow peer cannot grow our memory."
-  **Explain:** why disconnect rather than buffer? What is the failure mode of buffering?
 
 - [ ] **15.12** Two nodes, one connection.
   **Ask Claude:** "Write an integration test that starts two in-process nodes, connects them over real TCP on localhost, completes the handshake, exchanges pings, and cleanly shuts down."
@@ -1120,9 +1022,6 @@ one *is* the check.
 - [ ] **15.13** Fuzz the frames.
   **Ask Claude:** "Add a fuzz target feeding arbitrary bytes into the frame decoder and the message decoder. Never panic, never allocate unboundedly, never hang."
   **Verify:** `cargo fuzz run p2p_frame -- -max_total_time=900`
-
-- [ ] **15.14** Session quiz.
-  **Ask Claude:** "Quiz me on framing, Noise XX, and what a handshake does and does not prove. 8 questions, strict."
 
 - [ ] **15.15** Commit and push.
   **Commit:** `git add -A && git commit -m "M9a: P2P framing + Noise XX handshake, two nodes connect" && git push origin main`
@@ -1143,11 +1042,9 @@ an adversary who chooses who you talk to, is a network.
 
 - [ ] **16.3** Prove the eclipse defence works.
   **Ask Claude:** "Write a test connecting 50 sybil peers all from one /16 and assert that at most the bucket limit are ever retained, and that existing outbound slots are never displaced by them."
-  **Explain:** why reserve *outbound* slots specifically?
 
 - [ ] **16.4** Peer scoring.
   **Ask Claude:** "Implement peer scoring: penalties for invalid messages, invalid blocks, timeouts and protocol violations, with a ban threshold and a ban duration. Every ban must log the reason."
-  **Explain:** what happens to a node with no peer scoring when one peer sends garbage forever?
 
 - [ ] **16.5** Discovery.
   **Ask Claude:** "Implement peer discovery: seed node addresses per network, `GetAddr`/`Addr` exchange, and persistence of known-good peers to disk across restarts."
@@ -1161,7 +1058,6 @@ an adversary who chooses who you talk to, is a network.
 
 - [ ] **16.8** Block announcement.
   **Ask Claude:** "Implement block announcement and fetch. Validate the header before requesting the body, so a lying peer cannot make us download garbage."
-  **Explain:** why validate the header first? (It is the same insight headers-first sync is built on.)
 
 - [ ] **16.9** Bounded everything.
   **Ask Claude:** "Audit every collection in `zavion-p2p` — peer table, seen-set, inventory queues, pending requests — and assert each has a hard bound with a test proving it. List them in a table in the crate docs."
@@ -1177,13 +1073,9 @@ an adversary who chooses who you talk to, is a network.
 
 - [ ] **16.12** Partition and heal.
   **Ask Claude:** "Extend the 20-node test: partition the network into two halves by refusing connections across the split, run both halves independently, then heal and assert the network reconverges on one tip."
-  **Explain:** which chain wins after the heal, and by what rule?
 
 - [ ] **16.13** Read the paper.
   Heilman et al., *Eclipse Attacks on Bitcoin's P2P Network* (2015). You will recognise every attack, because you just defended against them.
-
-- [ ] **16.14** Session quiz.
-  **Ask Claude:** "Quiz me on peer management, gossip, eclipse attacks and Sybil resistance. 10 questions, strict."
 
 - [ ] **16.15** Commit and push.
   **Commit:** `git add -A && git commit -m "M9b: peer scoring, subnet bucketing, gossip; 20-node network partitions and heals" && git push origin main`
@@ -1218,7 +1110,6 @@ determines whether you finish this project.
 
 - [ ] **17.5** Eliminate every other source of nondeterminism.
   **Ask Claude:** "Audit the workspace for `HashMap`/`HashSet` iteration in any code path that affects consensus or message ordering, and replace with `BTreeMap`/`BTreeSet` or explicit sorting. Also audit for thread spawning, `rand` without a seed, and anything reading the environment."
-  **Explain:** why is `HashMap` iteration order a *consensus* bug and not merely a test flake?
 
 - [ ] **17.6** The simulation harness.
   **Ask Claude:** "Implement `Simulation::new(seed)` with `spawn_nodes(n)`, `inject_latency(range)`, `inject_partitions(prob)`, `inject_crashes(prob)`, `run_ticks(n)`, and `all_nodes_agree_on_tip()`."
@@ -1267,7 +1158,6 @@ disappeared.
 
 - [ ] **18.2** Common ancestor.
   **Ask Claude:** "Implement `find_common_ancestor(a, b)` walking back by height, with a bound so a malicious peer cannot make us walk to genesis. Test on forks of depth 1, 2, 50, and on chains with no common ancestor at all."
-  **Explain:** what should happen when there is no common ancestor?
 
 - [ ] **18.3** Roll back.
   **Ask Claude:** "Implement rollback to the common ancestor using persisted undo logs, one block at a time, asserting after each step that the state root matches the header at that height."
@@ -1275,7 +1165,6 @@ disappeared.
 
 - [ ] **18.4** Roll forward.
   **Ask Claude:** "Implement applying the new branch with full validation of every block. If any block in the new branch fails, **restore the original chain completely** and ban the peer. Test the mid-branch failure case explicitly."
-  **Explain:** why is partial application the worst possible outcome here?
 
 - [ ] **18.5** Atomicity of the whole reorg.
   **Ask Claude:** "Make the entire reorg a single storage transaction where possible, or otherwise crash-safe with a documented recovery path. Then add reorg scenarios to the Phase 13 crash-consistency harness."
@@ -1283,7 +1172,6 @@ disappeared.
 
 - [ ] **18.6** ⚠️ Return the displaced transactions.
   **Ask Claude:** "Implement returning every transaction from the abandoned branch to the mempool via `readmit`, skipping any that appear in the new branch and any that are now invalid, logging each skip with the reason."
-  **Explain:** what does a user see if this step is missing?
 
 - [ ] **18.7** Bound the reorg depth.
   **Ask Claude:** "Refuse any reorg deeper than the maximum chosen in step 11.11. Log an ERROR with full detail and alert rather than attempting it. Test that a 10,000-block reorg attempt is refused, not attempted."
@@ -1309,10 +1197,6 @@ disappeared.
 - [ ] **18.11** Read staged sync.
   Open `paradigmxyz/reth` → `crates/stages`. Staged sync is a genuinely great design, and you will appreciate it far more having built the naive version first.
 
-- [ ] **18.12** The M9/M10 quiz — the gate.
-  **Ask Claude:** "Quiz me on P2P, sync and reorgs. 12 questions, strict, no answers first. This is the hardest gate in the project — tell me plainly if I am not ready."
-  **Score 8+/12 to continue.**
-
 - [ ] **18.13** Commit and push. 🎉
   **Commit:** `git add -A && git commit -m "M10b: reorgs — 50-block switch, zero transactions lost" && git push origin main`
 
@@ -1329,15 +1213,12 @@ therefore the one that makes it a portfolio piece rather than a repository.
 
 - [ ] **19.1** The two rules of the RPC layer.
   **Ask Claude:** "Explain the two rules: read methods must never influence consensus state, and anything unbounded needs pagination and a cost limit. For each, show me a concrete way a node dies without it."
-  **Explain:** the first rule is enforced by the crate dependency graph rather than by discipline. Why does that matter?
 
 - [ ] **19.2** ⚠️ The precision trap.
   **Ask Claude:** "Explain why every amount in every JSON response must be a **string**. Show me the arithmetic: JavaScript's safe integer limit is 2^53−1 ≈ 9.0×10^15, and our supply cap is 10^16 zeps. Then show me exactly what a browser wallet displays if we return a number."
-  **Explain:** this is a great interview answer. Be able to give it in 30 seconds.
 
 - [ ] **19.3** Decide the method prefix. **Protocol decision.**
   **Ask Claude:** "Give me the trade-off between `eth_*` method names — MetaMask and ethers.js work for free — and `zav_*` names, which are honest about being a different chain. Do not pick for me."
-  **Explain:** record it in `docs/02-DESIGN-DECISIONS.md`. The recommendation in the roadmap is `zav_*` canonical with optional `eth_*` aliases later.
 
 - [ ] **19.4** Create the RPC crate.
   **Ask Claude:** "Create `crates/zavion-rpc` with `axum`, `serde` and JSON-RPC 2.0. It may depend on consensus, storage, state, mempool and p2p — but nothing may depend on **it**. Verify the graph enforces that."
@@ -1361,7 +1242,6 @@ therefore the one that makes it a portfolio piece rather than a repository.
 
 - [ ] **19.10** The admin namespace, locked down.
   **Ask Claude:** "Implement `admin_addPeer`, `admin_removePeer`, `admin_peers`, `admin_nodeInfo` on a **separate port bound to 127.0.0.1 only**, requiring a token, and **off by default**. Add a test that the admin methods are not reachable on the public port."
-  **Explain:** Geth shipped `admin_*` and `personal_*` reachable over HTTP for years and people lost funds. Why is a separate port better than a permission check?
 
 - [ ] **19.11** Rate limiting and cost.
   **Ask Claude:** "Implement per-IP and per-method rate limiting with different budgets for cheap and expensive methods, plus a global concurrency cap. Test that a client hammering an expensive method cannot starve cheap ones."
@@ -1389,7 +1269,6 @@ what you built.
 
 - [ ] **20.1** Subscriptions.
   **Ask Claude:** "Implement `zav_subscribe` over WebSocket for `newHeads`, `newPendingTransactions` and — Zavion-specific — `reorg`, reporting depth and the new tip. Plus `zav_unsubscribe`. Bound the per-connection queue and drop slow subscribers."
-  **Explain:** Ethereum clients must *infer* reorgs by noticing a block hash changed. Why is an explicit reorg event better?
 
 - [ ] **20.2** Subscription lifecycle tests.
   **Ask Claude:** "Test: a subscriber receives every new head in order; a slow subscriber is dropped rather than buffered unboundedly; unsubscribe stops delivery; a disconnect cleans up server-side state. Assert no task leaks after 1000 connect/disconnect cycles."
@@ -1407,7 +1286,6 @@ what you built.
 
 - [ ] **20.6** Address view.
   **Ask Claude:** "Build the address view: balance, nonce, and paginated transaction history, with amounts formatted from the string zep values into ZON without ever using floating point in the browser."
-  **Explain:** why does the *browser* also need to avoid floats here?
 
 - [ ] **20.7** 🏆 The challenge: verify a merkle proof in the browser.
   **Ask Claude:** "Implement client-side merkle proof verification in the explorer: fetch a transaction and its proof, recompute the root **in JavaScript** using the RFC 6962 tagged-node rules, and show a green tick when it matches the block header's merkle root. Include a 'tamper with the proof' button that shows it failing."
@@ -1425,14 +1303,10 @@ what you built.
 
 - [ ] **20.11** Make it survive a hostile node.
   **Ask Claude:** "Audit the explorer for XSS: every value from the API is rendered as text, never as HTML. Add a test with a transaction whose `data` field contains a script tag."
-  **Explain:** why is a block explorer an XSS target when the data comes from your own chain? (Because anyone can put bytes in a transaction.)
 
 - [ ] **20.12** Record the demo.
   Record a 60-second screen capture: blocks arriving live, opening a transaction, verifying its merkle proof, tampering with the proof, watching it fail.
   **This video goes in the README.** It is the single highest-value 60 seconds in the project so far.
-
-- [ ] **20.13** Session quiz.
-  **Ask Claude:** "Quiz me on the RPC layer, subscriptions and light clients. 8 questions, strict. Include the JSON precision question."
 
 - [ ] **20.14** Commit and push.
   **Commit:** `git add -A && git commit -m "M11b: WebSocket subscriptions + explorer with in-browser merkle proof verification" && git push origin main`
@@ -1449,14 +1323,12 @@ Everything after this is because you want to build it, not because you need it.
 
 - [ ] **21.1** The node daemon, properly.
   **Ask Claude:** "Make `zavion-node` a real daemon: TOML config file with CLI overrides, graceful shutdown on SIGINT/SIGTERM (and Ctrl-C on Windows) that finishes the in-flight block write before exiting, and structured startup logging of every effective config value."
-  **Explain:** why log the *effective* config rather than the config file?
 
 - [ ] **21.2** Structured tracing.
   **Ask Claude:** "Wire `tracing` throughout with spans for block application, sync, and per-peer work. JSON output behind a flag. Add a `--log-level` per module."
 
 - [ ] **21.3** The six metrics that matter.
   **Ask Claude:** "Add a Prometheus endpoint on a separate port (9100) exporting: block height and lag, peer count and churn, mempool size and eviction rate, block validation time p50/p99, reorg depth histogram, and disk and memory growth."
-  **Explain:** every incident you will ever debug starts with one of those six graphs. Why those six?
 
 - [ ] **21.4** The Dockerfile.
   **Ask Claude:** "Write `deploy/Dockerfile` as a multi-stage build: a builder stage using the pinned toolchain, and a minimal runtime stage with just the binary and a non-root user. Optimise layer caching so a code change does not rebuild dependencies."
@@ -1464,7 +1336,6 @@ Everything after this is because you want to build it, not because you need it.
 
 - [ ] **21.5** Deterministic devnet genesis.
   **Ask Claude:** "Create `deploy/genesis.devnet.json` — a deterministic genesis with a known allocation, checked into git — and make the node load genesis from a file for devnet while keeping mainnet and testnet genesis hardcoded."
-  **Explain:** why is file-loaded genesis acceptable for devnet but not for mainnet?
 
 - [ ] **21.6** The 5-node topology.
   **Ask Claude:** "Write `deploy/docker-compose.yml` with 5 nodes: one seed, two miners, two plain, all on a shared network, with the explorer and Prometheus and Grafana. Each node gets its own volume."
@@ -1502,9 +1373,6 @@ Everything after this is because you want to build it, not because you need it.
   **Ask Claude:** "Audit the whole workspace: every `unwrap` in a path reachable from untrusted input, every unbounded collection, every `TODO`, every `#[ignore]`d test, and every place a panic could be triggered remotely. Give me a prioritised list."
   Fix everything in the top tier before calling this milestone done.
 
-- [ ] **21.15** The M11/M12 quiz — the gate.
-  **Ask Claude:** "Quiz me on the whole system end to end — a transaction from wallet to confirmed block, across every crate. 12 questions, strict. This is the portfolio gate."
-
 - [ ] **21.16** Commit, push, celebrate. 🏁
   **Commit:** `git add -A && git commit -m "M12: 5-node docker testnet, Prometheus + Grafana, chaos suite always reconverges 🏁" && git push origin main`
 
@@ -1531,11 +1399,9 @@ Everything after this is because you want to build it, not because you need it.
 
 - [ ] **22.1** The three hard requirements, understood before any code.
   **Ask Claude:** "Explain the three requirements for a blockchain VM in order: determinism, termination, isolation. For determinism, list everything forbidden — floats, wall-clock time, map iteration order, uninitialised memory, address-dependent behaviour — and why each one causes a chain split. For termination, explain why gas is the **answer to the halting problem** and the fee is a side effect."
-  **Explain:** why can we not simply put a time limit on execution instead of gas?
 
 - [ ] **22.2** Understand the 64-bit word decision.
   **Ask Claude:** "Explain why the EVM chose 256-bit words and what it costs on every single ADD. Then explain Zavion's choice of 64-bit words with bignum operations as precompiles. Show me the arithmetic cost difference concretely."
-  **Explain:** record it in `docs/02-DESIGN-DECISIONS.md` in your own words.
 
 - [ ] **22.3** ⚠️ Freeze the opcode set. **Do this before writing the interpreter.**
   **Ask Claude:** "Give me a complete, frozen opcode table for the ZVM: arithmetic, comparison, bitwise, stack, memory, control flow, storage, context, call, log, and system. For each: name, opcode byte, stack in/out, and a one-line description. Make it a table in `docs/13-zvm-spec.md`. This is the definition of done for the VM — nothing gets added later without a version bump."
@@ -1554,14 +1420,12 @@ Everything after this is because you want to build it, not because you need it.
 
 - [ ] **22.7** Arithmetic and comparison opcodes.
   **Ask Claude:** "Implement the arithmetic and comparison opcodes with **wrapping** semantics defined explicitly in the spec, and division by zero returning zero rather than trapping — matching the spec exactly. Test every opcode at its boundaries."
-  **Explain:** why must the VM's overflow behaviour be *defined* rather than *checked*, when the rest of the codebase uses checked arithmetic?
 
 - [ ] **22.8** Stack and memory opcodes.
   **Ask Claude:** "Implement stack opcodes with underflow and overflow as clean reverts, never panics, and memory opcodes with gas charged **quadratically** for expansion. Test that a program trying to expand memory unboundedly runs out of gas rather than allocating."
 
 - [ ] **22.9** Control flow with jump destination validation.
   **Ask Claude:** "Implement `JUMP`, `JUMPI` and `JUMPDEST`, with jump destinations validated by a **pre-computed** valid-destination bitmap so a jump into the middle of a PUSH's immediate data is rejected. Test that exact attack."
-  **Explain:** why must jump destinations be pre-computed rather than checked at jump time?
 
 - [ ] **22.10** Deterministic reverts.
   **Ask Claude:** "Implement `REVERT` and error handling: every failure path — out of gas, stack underflow, invalid jump, invalid opcode — produces a **defined** outcome that consumes a defined amount of gas. No panics, ever. Add a test that runs every possible single-byte opcode including undefined ones and asserts none panic."
@@ -1579,9 +1443,6 @@ Everything after this is because you want to build it, not because you need it.
 - [ ] **22.13** Prove determinism across runs.
   **Ask Claude:** "Test that the same program with the same input produces byte-identical state and gas across 1000 runs, across threads, and across a process restart."
 
-- [ ] **22.14** Session quiz.
-  **Ask Claude:** "Quiz me on VM determinism, gas as the halting-problem answer, and jump destination validation. 8 questions, strict."
-
 - [ ] **22.15** Commit and push.
   **Commit:** `git add -A && git commit -m "M13a: ZVM core — frozen opcode set, differential oracle, fuzzed" && git push origin main`
 
@@ -1594,7 +1455,6 @@ that has cost real networks emergency hard forks.
 
 - [ ] **23.1** Understand the pricing disaster you are avoiding.
   **Ask Claude:** "Explain the 2016 Shanghai DoS attacks: which opcodes were underpriced, how the attack worked, and why it required two emergency hard forks (EIP-150 and EIP-1884). Then tell me what 'price by measurement' means in practice."
-  **Explain:** why is an underpriced opcode a *denial of service* rather than merely a cheap operation?
 
 - [ ] **23.2** Benchmark every opcode.
   **Ask Claude:** "Add criterion benchmarks measuring the real execution cost of every single opcode in isolation, on this machine, and emit a table of nanoseconds per operation."
@@ -1602,11 +1462,9 @@ that has cost real networks emergency hard forks.
 
 - [ ] **23.3** Derive the gas schedule from the measurements. **Protocol decision.**
   **Ask Claude:** "Using my benchmark table, propose a gas schedule where the cost of each opcode is proportional to its measured time, normalised so the cheapest is 1. Flag any opcode where measured cost and intuition disagree. Do not just copy Ethereum's numbers — show me where mine differ and why."
-  **Explain:** record the schedule and the methodology in `docs/13-zvm-spec.md`. **Never guess a gas price.**
 
 - [ ] **23.4** Storage opcodes.
   **Ask Claude:** "Implement `SLOAD` and `SSTORE` against the account storage trie, with the cold/warm access distinction and a refund policy for clearing a slot. Price storage writes far above computation and explain why in the spec."
-  **Explain:** why must persistent storage cost orders of magnitude more than computation?
 
 - [ ] **23.5** Contract creation.
   **Ask Claude:** "Implement contract deployment: `to: None` transactions run init code whose return value becomes the contract's code. Derive the contract address deterministically from `(sender, nonce)` using the existing `Address::contract`, and test the address is reproducible."
@@ -1616,7 +1474,6 @@ that has cost real networks emergency hard forks.
 
 - [ ] **23.7** Calls between contracts.
   **Ask Claude:** "Implement `CALL` with a call-depth limit of 1024, gas forwarding with the 63/64 rule, and **state reverting on a failed sub-call while keeping the gas spent**. Test deep nesting, reentrancy, and out-of-gas at every depth."
-  **Explain:** what is reentrancy, and what happened to The DAO?
 
 - [ ] **23.8** Logs and events.
   **Ask Claude:** "Implement `LOG0` through `LOG4` producing entries in the `Receipt`, with a bloom filter in the header for efficient filtering, and wire `zav_subscribe(\"logs\", filter)` in the RPC."
@@ -1626,7 +1483,6 @@ that has cost real networks emergency hard forks.
 
 - [ ] **23.10** Wire the VM into block execution.
   **Ask Claude:** "Make `StateWriter::apply` execute contract calls through the VM, charge gas against the transaction's gas limit, and include `gas_used` in the receipt. A reverted transaction still pays for the gas it consumed and still increments the nonce."
-  **Explain:** why does a *failed* transaction still increment the nonce and still cost money?
 
 - [ ] **23.11** Metering under adversity.
   **Ask Claude:** "Write adversarial contracts: infinite loops, deep recursion, unbounded memory growth, storage write storms, and quadratic blowups. Assert each terminates by running out of gas within the block gas limit, and measure the worst-case wall-clock time for a full block."
@@ -1656,7 +1512,6 @@ form must be printable, or you have built a compiler you cannot debug.
 
 - [ ] **24.1** Design the language before implementing it. **Protocol-level decision.**
   **Ask Claude:** "Help me design a minimal contract language. Learn from Solidity's four expensive defaults: unchecked arithmetic (overflow drains), external calls that look like local calls (The DAO, $60M), silent type coercion, and default-public visibility (Parity, $150M+). Propose the opposite defaults and write a one-page spec in `docs/14-language-spec.md`. Keep the language **small** — I need to finish it."
-  **Explain:** a language is a security control. Why is that the most under-appreciated idea in smart contract engineering?
 
 - [ ] **24.2** Freeze the grammar.
   **Ask Claude:** "Write the complete grammar in EBNF in `docs/14-language-spec.md`. Contracts, state variables with explicit visibility, functions with explicit visibility and mutability, statements, expressions with a precedence table, and types. Nothing else. This is the finish line."
@@ -1670,7 +1525,6 @@ form must be printable, or you have built a compiler you cannot debug.
 
 - [ ] **24.5** Lexer errors that help.
   **Ask Claude:** "Implement error reporting with the source line, a caret under the exact span, and a suggestion. Test the messages for: unterminated string, invalid number literal, unknown character, and unterminated block comment."
-  **Explain:** compare your message to `rustc`'s for the same mistake. Rust's error quality is a feature, not a nicety.
 
 - [ ] **24.6** ✋ **Write this one yourself.** Pratt expression parsing.
   **Ask Claude:** "Explain Pratt parsing (precedence climbing) with a worked example on `a + b * c - d`. Give me the precedence table, the signatures and the tests — **do not write the parser.** I am writing it."
@@ -1698,9 +1552,6 @@ form must be printable, or you have built a compiler you cannot debug.
 - [ ] **24.12** Read *Crafting Interpreters*.
   Nystrom's book is free online. Read it **during** this phase, not after. Chapters on scanning, parsing and expressions map directly onto what you are building right now.
 
-- [ ] **24.13** Session quiz.
-  **Ask Claude:** "Quiz me on lexing, Pratt parsing, ASTs and error recovery. 8 questions, strict."
-
 - [ ] **24.14** Commit and push.
   **Commit:** `git add -A && git commit -m "M14a: lexer + Pratt parser + AST, fuzzed, snapshot corpus" && git push origin main`
 
@@ -1715,7 +1566,6 @@ form must be printable, or you have built a compiler you cannot debug.
 
 - [ ] **25.2** The type checker.
   **Ask Claude:** "Implement type checking with **no implicit conversions at all**. Every type error names both types and the span. Test that every rejected-by-design Solidity footgun — silent widening, signed/unsigned mixing, address/integer confusion — is a type error here."
-  **Explain:** what does "no implicit conversion" cost the developer, and why is it worth it in a contract language?
 
 - [ ] **25.3** Checked arithmetic by default.
   **Ask Claude:** "Make all arithmetic overflow-checked by default, with an explicit `unchecked { }` block as the only escape hatch. Emit the check code in the generated bytecode and test that an overflow reverts."
@@ -1725,7 +1575,6 @@ form must be printable, or you have built a compiler you cannot debug.
 
 - [ ] **25.5** The IR.
   **Ask Claude:** "Design and implement a simple three-address IR with explicit temporaries and basic blocks. Implement `--emit ir` printing it readably."
-  **Explain:** why lower to an IR at all rather than generating bytecode straight from the AST?
 
 - [ ] **25.6** Codegen.
   **Ask Claude:** "Implement IR → ZVM bytecode: stack scheduling for temporaries, jump patching for basic blocks, function prologue/epilogue, and the storage layout for state variables. Emit the valid-jumpdest table."
@@ -1737,7 +1586,6 @@ form must be printable, or you have built a compiler you cannot debug.
 
 - [ ] **25.8** Optimisation, carefully.
   **Ask Claude:** "Implement constant folding, dead code elimination and peephole optimisation on the IR. For **each** pass, add a test that the optimised program produces identical results to the unoptimised one across the whole corpus."
-  **Explain:** why is an optimiser in a contract compiler more dangerous than in an ordinary one?
 
 - [ ] **25.9** The ABI.
   **Ask Claude:** "Design the ABI: function selectors from a domain-separated hash of the signature, argument encoding, and return encoding. Emit a JSON ABI file. Document why the selector uses domain separation."
@@ -1750,7 +1598,6 @@ form must be printable, or you have built a compiler you cannot debug.
 
 - [ ] **25.12** Compare against your hand-written bytecode.
   Compare the compiler's output for the token to the bytecode you wrote by hand in Phase 23. Where is yours better? Where is the compiler's?
-  **Explain:** this comparison is a genuinely great interview story.
 
 - [ ] **25.13** Read Vyper.
   Open `vyperlang/vyper` — a contract language that chose safety over features, for the same reasons you did. Note where they went further than you.
@@ -1770,7 +1617,6 @@ matters is in step 26.13: *a stranger can use it without reading your code.*
 
 - [ ] **26.2** The fungible token standard.
   **Ask Claude:** "Write the ZRC-20 spec in `docs/15-token-standard.md` fixing all three flaws — atomic allowance changes with `increaseAllowance`/`decreaseAllowance`, mandatory return values enforced by the type system, and a receiver hook with a registry so tokens cannot be sent to contracts that cannot handle them."
-  **Explain:** *"I designed a token standard that fixes three known ERC-20 flaws"* is a far better portfolio line than *"I implemented ERC-20"*. Make sure you can defend each fix.
 
 - [ ] **26.3** Implement and test the token.
   **Ask Claude:** "Implement the reference ZRC-20 in the Zavion language with a full test suite, including a test that reproduces the approve race against a naive implementation and proves mine defeats it."
@@ -1780,7 +1626,6 @@ matters is in step 26.13: *a stranger can use it without reading your code.*
 
 - [ ] **26.5** The SDK core.
   **Ask Claude:** "Create `sdk/typescript/` — a typed client over the JSON-RPC surface. Amounts as `bigint`, never `number`, everywhere, enforced by the types. Include a runtime guard that throws if a `number` is ever passed where a `bigint` is required."
-  **Explain:** why is this the same bug as the JSON-string decision in Phase 19, one layer up?
 
 - [ ] **26.6** Type generation from the ABI.
   **Ask Claude:** "Implement ABI → TypeScript type generation so a contract's methods are fully typed at the call site, with a test that a wrong argument type is a compile error."
@@ -1792,7 +1637,6 @@ matters is in step 26.13: *a stranger can use it without reading your code.*
 
 - [ ] **26.8** Wallet connection.
   **Ask Claude:** "Implement a browser wallet flow: keystore unlock in the browser with the Argon2id parameters from the Rust keystore, address display, balance display and transaction signing with a clear confirmation screen showing exactly what is being signed."
-  **Explain:** why must the confirmation screen show the decoded transaction rather than the raw bytes? (The "malicious dApp got me to sign a transaction I thought was a message" attack.)
 
 - [ ] **26.9** The DApp.
   **Ask Claude:** "Build a token transfer DApp: connect wallet, show balance, send tokens, show transaction status through pending → mined → confirmed, and handle every error state with a message a non-technical person understands."
@@ -1812,9 +1656,6 @@ matters is in step 26.13: *a stranger can use it without reading your code.*
   Give the DApp to someone who does not know what a blockchain is. Watch them use it. **Do not help them.** Write down every point where they hesitate.
   Then fix all of it. That constraint is the entire point of this milestone.
 
-- [ ] **26.14** Session quiz.
-  **Ask Claude:** "Quiz me on token standards, ABI design and the SDK's precision handling. 8 questions, strict."
-
 - [ ] **26.15** Commit and push.
   **Commit:** `git add -A && git commit -m "M15: ZRC-20/721 fixing three ERC-20 flaws, typed SDK, DApp a stranger can use" && git push origin main`
 
@@ -1827,28 +1668,24 @@ that it is a **trade**, not an upgrade.
 
 - [ ] **27.1** The single most important idea in this milestone.
   **Ask Claude:** "Explain the safety/liveness trade: PoW has probabilistic finality, an open anonymous validator set, and keeps producing blocks even when most participants are offline. BFT has deterministic finality, a known bounded validator set, and **halts** if more than a third are offline. Explain why neither is better — they fail differently."
-  **Explain:** say it in one sentence: *PoW chooses liveness, BFT chooses safety.* Be able to defend both.
 
 - [ ] **27.2** Understand nothing-at-stake.
   **Ask Claude:** "Explain the nothing-at-stake problem: under PoW, mining a fork costs electricity — a real external cost. Under naive PoS, signing every fork is free, so a rational validator signs everything and the chain never converges. Then explain how slashing re-imports the cost that PoW got from physics."
 
 - [ ] **27.3** Choose the consensus algorithm. **The biggest protocol decision left.**
   **Ask Claude:** "Compare Tendermint/CometBFT and HotStuff for Zavion: message complexity, view changes, latency, implementation difficulty and how well-specified each is. Give me a recommendation with reasoning but do not decide for me."
-  **Explain:** record the choice, the alternative, and what would make you revisit it.
 
 - [ ] **27.4** Create the staking crate.
   **Ask Claude:** "Create `crates/zavion-staking` depending on consensus, state, types and p2p. Add to workspace."
 
 - [ ] **27.5** Validators and stake.
   **Ask Claude:** "Implement validator registration, bonding, unbonding with a delay, and the validator set as consensus state committed to in the block header. Test that the set is deterministic from state at every height."
-  **Explain:** why must the unbonding delay exceed the window in which slashable evidence can be submitted?
 
 - [ ] **27.6** Epochs.
   **Ask Claude:** "Implement epochs: the validator set is frozen for the duration of an epoch and computed from state at the epoch boundary. Test that the set at height H is identical on every node."
 
 - [ ] **27.7** Deterministic proposer selection.
   **Ask Claude:** "Implement stake-weighted proposer selection that is deterministic given the epoch and round, with no randomness a proposer can influence. Test the distribution matches stake weights over 100,000 rounds."
-  **Explain:** what goes wrong if the proposer can influence the selection?
 
 - [ ] **27.8** The consensus rounds.
   **Ask Claude:** "Implement the chosen algorithm's round structure — propose, prevote, precommit, commit — with the exact quorum thresholds and the locking rules that guarantee safety. Cite the paper for each rule in a comment."
@@ -1866,7 +1703,6 @@ that it is a **trade**, not an upgrade.
 
 - [ ] **27.12** Prove the halt.
   **Ask Claude:** "Write a test that takes 4 of 10 validators offline and asserts the chain **halts** rather than forking, and resumes cleanly when they return."
-  **Explain:** this test asserting a *failure* is correct behaviour. Why?
 
 - [ ] **27.13** Deterministic finality in the API.
   **Ask Claude:** "Add a `finalized` block tag to the RPC alongside `latest`, and a `zav_subscribe(\"finalized\")` subscription. Update the explorer to show finality status per block."
@@ -1886,14 +1722,12 @@ the honest cost, and honest engineers say so.
 
 - [ ] **28.1** Equivocation detection.
   **Ask Claude:** "Implement detection of double-signing: two conflicting votes at the same height and round signed by the same validator. The evidence must be **verifiable by anyone** from the two signatures alone."
-  **Explain:** why must the evidence be independently verifiable rather than reported by a trusted observer?
 
 - [ ] **28.2** Evidence propagation.
   **Ask Claude:** "Implement evidence as a first-class P2P message and a transaction type, with an expiry window, dedup, and a reward for the submitter."
 
 - [ ] **28.3** Set the slashing severity. **Protocol decision.**
   **Ask Claude:** "Help me set slashing percentages per offence class — equivocation, unavailability, invalid proposal. The constraint is that the penalty must exceed the profit from the offence. Show me the arithmetic for each, and do not choose for me."
-  **Explain:** record it with the arithmetic in `docs/02-DESIGN-DECISIONS.md`.
 
 - [ ] **28.4** Execute slashing.
   **Ask Claude:** "Implement slashing: burn the stake percentage, eject the validator, and jail them for a period. Make it a state transition that every node computes identically from the evidence."
@@ -1910,7 +1744,6 @@ the honest cost, and honest engineers say so.
 
 - [ ] **28.8** Weak subjectivity.
   **Ask Claude:** "Implement weak subjectivity checkpoints: new nodes must be given a recent trusted checkpoint out of band, with a configurable maximum age. Refuse to sync from genesis alone beyond that age, with a clear error explaining why."
-  **Explain:** write in the docs that this is a **real, permanent reduction in trustlessness** compared to PoW. Say it plainly. Engineers who hide their system's weaknesses are the ones you cannot trust.
 
 - [ ] **28.9** Delegation.
   **Ask Claude:** "Implement delegation: stake delegated to a validator, reward distribution with a commission rate, and delegators sharing slashing losses proportionally. Test the arithmetic conserves exactly."
@@ -1921,14 +1754,10 @@ the honest cost, and honest engineers say so.
 
 - [ ] **28.11** On-chain governance.
   **Ask Claude:** "Implement proposals, stake-weighted voting, quorum, a timelock before execution, and parameter changes applied at an epoch boundary. Test that a passed proposal changing a consensus parameter takes effect identically on every node."
-  **Explain:** why must a governance-driven parameter change apply at an epoch boundary rather than immediately?
 
 - [ ] **28.12** The transition from PoW.
   **Ask Claude:** "Design and implement the PoW → PoS transition: a fork height, the initial validator set, and how the chain switches fork-choice rules without splitting. Test the transition in the simulator across many seeds."
   This mirrors Ethereum's real history. You now understand The Merge from the inside.
-
-- [ ] **28.13** The M16 quiz — the gate.
-  **Ask Claude:** "Quiz me on PoS: safety vs liveness, nothing-at-stake, slashing, long-range attacks and weak subjectivity. 12 questions, strict. This is a milestone gate."
 
 - [ ] **28.14** Commit and push.
   **Commit:** `git add -A && git commit -m "M16b: slashing, delegation, governance, PoW→PoS transition" && git push origin main`
@@ -1946,7 +1775,6 @@ component in the industry. The threat model is the deliverable here, not the cod
 
 - [ ] **29.2** Understand data availability.
   **Ask Claude:** "Explain the data availability problem: why publishing a valid state root is not enough if the data behind it is withheld, and what data availability sampling does about it."
-  **Explain:** why can a rollup with valid proofs still be unusable if data is withheld?
 
 - [ ] **29.3** The light client core.
   **Ask Claude:** "Implement a light client that syncs and verifies **headers only**, verifies finality signatures from the validator set, tracks validator set changes across epochs, and verifies merkle proofs of account state against the state root."
@@ -1964,7 +1792,6 @@ component in the industry. The threat model is the deliverable here, not the cod
 
 - [ ] **29.7** Lock and mint.
   **Ask Claude:** "Implement the lock contract on Zavion and the mint contract on the target, with the light client verifying Zavion's finality on the target side. Include replay protection on the mint side and a per-period volume cap."
-  **Explain:** why does a bridge need a volume cap even if the cryptography is perfect?
 
 - [ ] **29.8** Attack the bridge yourself.
   **Ask Claude:** "Write tests attempting: replaying a valid proof twice; forging a proof against a fake validator set; exploiting an epoch transition boundary; submitting a proof for a reorged block; and exceeding the volume cap. All must fail."
@@ -1982,10 +1809,6 @@ component in the industry. The threat model is the deliverable here, not the cod
 
 - [ ] **29.12** Read about the failures.
   Read the post-mortems for the Ronin, Wormhole and Nomad bridge hacks. For each, identify which of *your* assumptions would have been the one that broke.
-  **Explain:** write your answers into the threat model. This turns three disasters into three defences.
-
-- [ ] **29.13** Session quiz.
-  **Ask Claude:** "Quiz me on light clients, rollups, data availability and bridge security. 10 questions, strict."
 
 - [ ] **29.14** Commit and push.
   **Commit:** `git add -A && git commit -m "M17: WASM light client + one-way bridge + honest threat model" && git push origin main`
@@ -2007,7 +1830,6 @@ money on.
 
 - [ ] **30.3** The formal specification.
   **Ask Claude:** "Write `docs/18-consensus-spec.md`: every validation rule, numbered, in precise prose, such that a second implementer could build a compatible node from it alone. Cross-reference each rule to its code location and its test."
-  **Explain:** this document is what makes your chain a *protocol* rather than a program.
 
 - [ ] **30.4** Differential testing against the spec.
   **Ask Claude:** "For each numbered rule in the spec, verify a test exists that fails when the rule is removed. Automate the check: comment out each rule in turn and assert at least one test goes red."
@@ -2063,7 +1885,6 @@ money on.
 
 - [ ] **31.3** Parallel signature verification.
   **Ask Claude:** "Signature verification is embarrassingly parallel. Parallelise it across a rayon pool with a **deterministic** result — verification order must not affect the outcome. Measure the speedup and add a test that the result is identical to sequential verification for 10,000 blocks."
-  **Explain:** which parts of block validation can be parallelised and which absolutely cannot?
 
 - [ ] **31.4** Batch verification.
   **Ask Claude:** "Implement Ed25519 batch verification for whole blocks, with a fallback to individual verification to identify **which** signature failed. Benchmark both and document the crossover point."
@@ -2120,7 +1941,6 @@ money on.
 
 - [ ] **32.6** The genesis ceremony.
   **Ask Claude:** "Design the mainnet genesis ceremony: how the genesis file is produced, who witnesses it, how it is published, and how anyone can independently reproduce the genesis hash from the published inputs."
-  **Explain:** why must genesis be independently reproducible by a stranger?
 
 - [ ] **32.7** Key custody.
   **Ask Claude:** "Document key custody: release signing keys, seed node keys, and any privileged governance keys — where they live, who has access, the rotation policy and the compromise procedure."
@@ -2200,10 +2020,6 @@ These five prompts do most of the work in this file. Use them constantly.
 > "Now write the tests that would catch a *subtly wrong* version of this — not
 > tests that confirm it works. Include the adversarial cases."
 
-**At the end of every session:**
-> "Quiz me on what we built today. 5 questions. Do not give me the answers. Mark
-> my answers strictly and tell me what I actually misunderstood."
-
 **Before any protocol decision:**
 > "This is a protocol decision. Give me the options with explicit trade-offs and
 > what each one costs. Do not choose for me."
@@ -2224,7 +2040,6 @@ Check yourself honestly against these every Sunday.
 | You cannot say what a crate does without opening it | The architecture has not landed | Re-read `docs/01-ARCHITECTURE.md`, draw it from memory |
 | A test failed and your first move was to paste it into Claude | No mental model of the system | Read the failure for 10 minutes first, *then* paste |
 | You have not run the binary in a week | Building blind | Run the node, poke it |
-| Milestone "done" but the quiz not taken | The gate exists for a reason | Take the quiz |
 | You changed a constant to make a test pass | 🚨 **Stop.** | That is how consensus bugs are born. Understand why it failed. |
 
 That last row is the serious one. In application code, tweaking a constant to go
@@ -2242,7 +2057,7 @@ Roughly 15 hours a week, split like this:
  Mon–Thu   ~2 hrs/day    BUILD        work the steps, ask "why this and not the obvious thing"
  Fri       ~2 hrs        BREAK IT     delete a check, watch it fail, git checkout, write one adversarial test
  Sat       ~3 hrs        STUDY        concept notes, clear the confusion log, one paper
- Sun       ~2 hrs        CONSOLIDATE  quiz yourself, write the milestone up in your own words, commit
+ Sun       ~2 hrs        CONSOLIDATE  re-read the week's diffs, write the milestone up, commit
 ```
 
 The Sunday write-up is the highest-leverage two hours of your week. Explaining

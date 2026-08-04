@@ -15,7 +15,7 @@ building them. That changes what "good work" means here — see *Working agreeme
 
 | File | What it answers |
 |---|---|
-| [`docs/BUILD-PLAN.md`](docs/BUILD-PLAN.md) | **What to do next.** 33 phases, 464 numbered steps. Steps are `PHASE.STEP`. |
+| [`BUILD-PLAN.md`](BUILD-PLAN.md) | **What to do next.** 33 phases, 464 numbered steps. Steps are `PHASE.STEP`. Lives at the repo root, not in `docs/`. |
 | [`docs/00-MASTER-ROADMAP.md`](docs/00-MASTER-ROADMAP.md) | Why every decision was made. Milestone specs M0–M18. |
 | [`docs/01-ARCHITECTURE.md`](docs/01-ARCHITECTURE.md) | Crate layout, dependency graph, the six-layer model. |
 | [`docs/02-DESIGN-DECISIONS.md`](docs/02-DESIGN-DECISIONS.md) | Settled decisions + rejected alternatives, and what is still open. |
@@ -36,7 +36,7 @@ export PATH="/d/zavion/.toolchain/extract/Rust/bin:$PATH"
 ```
 
 ```bash
-cargo test --workspace                                              # 180 passed, 2 ignored
+cargo test --workspace                                              # 264 passed, 2 ignored
 cargo fmt --all -- --check
 cargo clippy --workspace --all-targets --all-features -- -D warnings
 RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps
@@ -47,14 +47,20 @@ CI runs exactly these four checks plus `cargo audit` — see `.github/workflows/
 
 ## Current state
 
-M0 and M1 complete. **180 tests passing, 2 ignored, 0 failed.**
+M0, M1 and M2a complete. **264 tests passing, 2 ignored, 0 failed.**
 
 ```
-crates/zavion-primitives/  ✅ M0   76   Hash256 · U256 · Amount · Address · bech32m · Target
-crates/zavion-codec/       ✅ M0   30   canonical consensus serialization
-crates/zavion-crypto/      ✅ M1   71   SHA-256 · merkle · Ed25519 · keystore
-crates/zavion-cli/         ✅ M1    3   the `zavion` binary
+crates/zavion-primitives/  ✅ M0    76   Hash256 · U256 · Amount · Address · bech32m · Target
+crates/zavion-codec/       ✅ M0    30   canonical consensus serialization
+crates/zavion-crypto/      ✅ M2a  152   SHA-256 · merkle · Ed25519 · keystore · BIP-39
+crates/zavion-cli/         ✅ M1     3   the `zavion` binary
 ```
+
+The crypto count is 133 unit + 19 integration (`tests/bip39_vectors.rs`,
+`tests/checksum_sweep.rs`, `tests/roundtrip.rs`), plus 3 doc-tests.
+
+**M2a is BIP-39 only.** `Mnemonic` and `Seed` exist; SLIP-0010 / HD derivation
+is phase 3 and no key is derived from a seed yet.
 
 Every other crate in `01-ARCHITECTURE.md` is a plan, not a directory. **Do not
 create empty placeholder crates** — an empty crate is a lie about progress.
@@ -99,23 +105,24 @@ These are settled protocol decisions. Full reasoning in `02-DESIGN-DECISIONS.md`
    correct code is worth little; a test that fails on plausibly-wrong code is the
    whole point. This is why a project this small has 180 tests.
 
-3. **Quiz me strictly at the end of every session.** Not a recap — questions,
-   with no answers supplied until I have committed to mine. If I get one wrong,
-   we fix the understanding before writing more code. Log it in
-   `docs/CONFUSION-LOG.md`.
-
-4. **Never change a constant to make a test pass.** In an app that is sloppy. In
+3. **Never change a constant to make a test pass.** In an app that is sloppy. In
    consensus code it means my chain accepts blocks that other nodes reject, and I
    find out months later with a permanently forked network. If a test disagrees
    with a constant, one of them encodes a misunderstanding — find out which
    before touching either.
 
-### Two more that follow from the above
+4. **Do not quiz me.** Removed 2026-08-03 at my instruction, along with Phase 1
+   and every quiz step in the build plan. No comprehension gates, no "answer this
+   before we continue", no marking. Build the thing. If I want something
+   explained I will ask, and then you explain it — once, and we move on.
 
-5. **Explain, do not just deliver.** Working code the owner cannot defend in an
-   interview has failed the actual goal. Reasoning lives in the code as comments
-   explaining *why*, not *what*.
+5. **Reasoning lives in the code**, as comments explaining *why* and not *what*.
+   That is not a gate, it is just how the code gets written. A `// M6: full rules
+   in phase 11` comment is worth more than any amount of quizzing.
 
 6. **When the build plan says ✋ "write this one yourself"** — give the
    explanation, the signature and the tests. **Do not write the function body.**
    Offer a hint if asked; offer the answer only if asked twice.
+   *(None are left. Step 2.4 — the 11-bit packing — was the last one, and on
+   2026-08-04 the owner asked for it to be written as part of building phase 2
+   in one pass. The rule stays here in case a future step is marked ✋ again.)*

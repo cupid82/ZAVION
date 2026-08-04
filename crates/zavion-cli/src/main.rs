@@ -20,7 +20,7 @@ use zavion_codec::Encode;
 use zavion_crypto::{
     hash::{sha256, sha256d, tags, Tag},
     keystore::{KdfProfile, Keystore},
-    merkle, PublicKey, SecretKey, Signature,
+    merkle, Mnemonic, PublicKey, SecretKey, Signature,
 };
 use zavion_primitives::{work_from_target, Address, Amount, CompactTarget, Hash256, Network, U256};
 
@@ -601,6 +601,29 @@ fn run_demo() -> Result<()> {
             work_from_target(t.to_target()?)
         );
     }
+
+    println!("\n[9] BIP-39 mnemonics — the same secret, written for a human");
+    // The published all-zero vector, so this section is a check and not just a
+    // printout: if any of these three lines is wrong, the numbers change.
+    let m = Mnemonic::from_entropy(&[0u8; 16])?;
+    println!("    entropy      {} (16 bytes)", hex::encode([0u8; 16]));
+    println!("    phrase       {}", *m.phrase());
+    println!(
+        "    recovered    {} — lossless both ways",
+        hex::encode(&*m.to_entropy())
+    );
+    println!(
+        "    checksum     one wrong word is rejected: {}",
+        Mnemonic::from_phrase(&m.phrase().replace("about", "zoo")).is_err()
+    );
+    // The secret must not be printable by accident. `{m}` is what someone
+    // reaches for at 2am; it must not be the thing that leaks the wallet.
+    println!("    Display      {m}   <- not the words, deliberately");
+    println!("    seed         {}…", &m.to_seed("TREZOR").to_hex()[..32]);
+    println!(
+        "    passphrase   a typo is not an error, it is a different wallet: {}",
+        m.to_seed("TREZOR") != m.to_seed("TREZ0R")
+    );
 
     println!("\n{line}");
     println!(" All checks passed. Next: transactions, blocks and the chain itself.");
